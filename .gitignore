@@ -1,0 +1,43 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies and build outputs
+node_modules/
+dist/
+.next/
+.next-dev/
+.next-*/
+out/
+build/
+*.tsbuildinfo
+
+# Runtime uploads, logs, exports, backups, and database files
+uploads/
+uploads-demo/
+uploads-test/
+backend/uploads/
+backend/uploads-demo/
+backend/uploads-test/
+logs/
+*.log
+customer-exports/
+backups/
+db/
+*.gz
+*.tgz
+
+# Test & generated report artifacts
+playwright-report/
+test-results/
+coverage/
+screenshots/
+reports/lh-*
+reports/lighthouse-*
+reports/knip-*
+reports/jscpd-*
+reports/madge-*
+
+# OS
+.DS_Store

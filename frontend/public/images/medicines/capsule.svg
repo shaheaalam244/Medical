@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#0F2E28" flood-opacity="0.14"/>
+    </filter>
+    
+    <linearGradient id="foil2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EEF4F6"/><stop offset="100%" stop-color="#B5C6D1"/></linearGradient>
+    <linearGradient id="capA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#189B82"/><stop offset="100%" stop-color="#006B58"/></linearGradient>
+    <linearGradient id="capB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#DCE5EA"/></linearGradient>
+  </defs>
+  <ellipse cx="100" cy="174" rx="54" ry="9" fill="#0F2E28" opacity="0.10"/>
+  <g filter="url(#sh)"><g transform="rotate(-10 100 100)">
+      <rect x="46" y="34" width="108" height="132" rx="14" fill="url(#foil2)" stroke="#8EA4B3" stroke-width="2"/>
+      
+        <rect x="63" y="51" width="30" height="18" rx="9" fill="#A3B5C4"/>
+        <path d="M65 60 a7 7 0 0 1 7-7 h6 v14 h-6 a7 7 0 0 1-7-7z" fill="url(#capA)"/>
+        <path d="M78 53 h6 a7 7 0 0 1 0 14 h-6 z" fill="url(#capB)"/>
+        <ellipse cx="74" cy="57" rx="5" ry="1.8" fill="#FFFFFF" opacity="0.45"/>
+      
+        <rect x="107" y="51" width="30" height="18" rx="9" fill="#A3B5C4"/>
+        <path d="M109 60 a7 7 0 0 1 7-7 h6 v14 h-6 a7 7 0 0 1-7-7z" fill="url(#capA)"/>
+        <path d="M122 53 h6 a7 7 0 0 1 0 14 h-6 z" fill="url(#capB)"/>
+        <ellipse cx="118" cy="57" rx="5" ry="1.8" fill="#FFFFFF" opacity="0.45"/>
+      
+        <rect x="63" y="89" width="30" height="18" rx="9" fill="#A3B5C4"/>
+        <path d="M65 98 a7 7 0 0 1 7-7 h6 v14 h-6 a7 7 0 0 1-7-7z" fill="url(#capA)"/>
+        <path d="M78 91 h6 a7 7 0 0 1 0 14 h-6 z" fill="url(#capB)"/>
+        <ellipse cx="74" cy="95" rx="5" ry="1.8" fill="#FFFFFF" opacity="0.45"/>
+      
+        <rect x="107" y="89" width="30" height="18" rx="9" fill="#A3B5C4"/>
+        <path d="M109 98 a7 7 0 0 1 7-7 h6 v14 h-6 a7 7 0 0 1-7-7z" fill="url(#capA)"/>
+        <path d="M122 91 h6 a7 7 0 0 1 0 14 h-6 z" fill="url(#capB)"/>
+        <ellipse cx="118" cy="95" rx="5" ry="1.8" fill="#FFFFFF" opacity="0.45"/>
+      
+        <rect x="63" y="127" width="30" height="18" rx="9" fill="#A3B5C4"/>
+        <path d="M65 136 a7 7 0 0 1 7-7 h6 v14 h-6 a7 7 0 0 1-7-7z" fill="url(#capA)"/>
+        <path d="M78 129 h6 a7 7 0 0 1 0 14 h-6 z" fill="url(#capB)"/>
+        <ellipse cx="74" cy="133" rx="5" ry="1.8" fill="#FFFFFF" opacity="0.45"/>
+      
+        <rect x="107" y="127" width="30" height="18" rx="9" fill="#A3B5C4"/>
+        <path d="M109 136 a7 7 0 0 1 7-7 h6 v14 h-6 a7 7 0 0 1-7-7z" fill="url(#capA)"/>
+        <path d="M122 129 h6 a7 7 0 0 1 0 14 h-6 z" fill="url(#capB)"/>
+        <ellipse cx="118" cy="133" rx="5" ry="1.8" fill="#FFFFFF" opacity="0.45"/>
+      
+    </g></g>
+</svg>

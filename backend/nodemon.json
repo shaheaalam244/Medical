@@ -1,0 +1,21 @@
+{
+  "watch": ["src", ".env"],
+  "ext": "ts,json,env",
+  "ignore": [
+    "dist",
+    "uploads",
+    "uploads-test",
+    "logs",
+    "backups",
+    "reports",
+    "scripts",
+    "node_modules",
+    ".git",
+    "tests",
+    "*.log",
+    "*.md"
+  ],
+  "delay": "400",
+  "signal": "SIGTERM",
+  "exec": "tsx src/server.ts"
+}

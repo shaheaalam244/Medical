@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#0F2E28" flood-opacity="0.14"/>
+    </filter>
+    
+  </defs>
+  <ellipse cx="100" cy="174" rx="54" ry="9" fill="#0F2E28" opacity="0.10"/>
+  <g filter="url(#sh)"><rect x="54" y="48" width="92" height="114" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="54" y="48" width="92" height="24" rx="10" fill="#007D69"/>
+    <circle cx="100" cy="112" r="20" fill="#E5F6F1"/>
+    <path d="M100 102 v20 M90 112 h20" stroke="#007D69" stroke-width="3.5" stroke-linecap="round"/></g>
+</svg>

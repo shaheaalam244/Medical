@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#0F2E28" flood-opacity="0.14"/>
+    </filter>
+    
+  </defs>
+  <ellipse cx="100" cy="174" rx="54" ry="9" fill="#0F2E28" opacity="0.10"/>
+  <g filter="url(#sh)"><rect x="70" y="70" width="60" height="96" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+    <rect x="84" y="42" width="32" height="28" rx="4" fill="#007D69"/>
+    <rect x="94" y="26" width="12" height="16" rx="3" fill="#14B8A6"/>
+    <circle cx="116" cy="32" r="3" fill="#007D69"/>
+    <rect x="78" y="92" width="44" height="48" rx="6" fill="#E5F6F1"/>
+    <rect x="86" y="106" width="28" height="6" rx="3" fill="#007D69"/></g>
+</svg>
