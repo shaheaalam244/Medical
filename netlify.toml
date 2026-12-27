@@ -1,0 +1,20 @@
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[context.production.environment]
+  NEXT_PUBLIC_SITE_URL = "https://medical-shaheaalam244.netlify.app"
+  INTERNAL_API_URL = "https://medical-api-shaheaalam244.onrender.com"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://medical-api-shaheaalam244.onrender.com/api/:splat"
+  status = 200
+  force = true
