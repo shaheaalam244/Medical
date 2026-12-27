@@ -258,7 +258,7 @@ export async function ensureStoreSettings(): Promise<IStoreSettings> {
         activeInventoryVersion: 1,
       },
     },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 
   await InventoryRevision.findOneAndUpdate(
@@ -272,7 +272,7 @@ export async function ensureStoreSettings(): Promise<IStoreSettings> {
         createdBy: 'system',
       },
     },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 
   return settings;
