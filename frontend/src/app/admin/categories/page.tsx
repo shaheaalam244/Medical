@@ -4,13 +4,14 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { ChevronRight } from 'lucide-react';
 import { AdminShell } from '@/components/AdminShell';
-import { HindiPreviewField } from '@/components/admin/HindiPreviewField';
+import { HindiPreviewField, MarathiPreviewField } from '@/components/admin/HindiPreviewField';
 import { apiFetch } from '@/lib/api';
 
 interface AdminCategory {
   id: string;
   name: string;
   nameHindi: string;
+  nameMarathi?: string;
   slug: string;
   image: string;
   backgroundColor: string;
@@ -26,6 +27,7 @@ export default function AdminCategoriesPage() {
   const [form, setForm] = useState({
     name: '',
     nameHindi: '',
+    nameMarathi: '',
     slug: '',
     image: '',
     backgroundColor: '#FFF4E3',
@@ -50,6 +52,7 @@ export default function AdminCategoriesPage() {
     setForm({
       name: '',
       nameHindi: '',
+      nameMarathi: '',
       slug: '',
       image: '',
       backgroundColor: '#FFF4E3',
@@ -144,6 +147,11 @@ export default function AdminCategoriesPage() {
                   englishValue={form.name}
                   hindiValue={form.nameHindi}
                   onChangeHindi={(v) => setForm({ ...form, nameHindi: v })}
+                />
+                <MarathiPreviewField
+                  englishValue={form.name}
+                  marathiValue={form.nameMarathi}
+                  onChangeMarathi={(v) => setForm({ ...form, nameMarathi: v })}
                 />
               </div>
               <input
@@ -265,7 +273,7 @@ export default function AdminCategoriesPage() {
                     {!c.isActive && <span className="text-xs px-2 py-0.5 rounded bg-gray-100">Disabled</span>}
                   </p>
                   <p className="text-xs text-gray-600">
-                    {c.nameHindi || '-'} · slug: <code>{c.slug}</code> · {c.backgroundColor}
+                    {c.nameHindi || '-'} · {c.nameMarathi || '-'} · slug: <code>{c.slug}</code> · {c.backgroundColor}
                   </p>
                 </div>
               </div>
@@ -287,6 +295,7 @@ export default function AdminCategoriesPage() {
                     setForm({
                       name: c.name,
                       nameHindi: c.nameHindi,
+                      nameMarathi: c.nameMarathi || '',
                       slug: c.slug,
                       image: c.image,
                       backgroundColor: c.backgroundColor,

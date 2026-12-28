@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { PublicStorePayload } from '@/types/api';
+import { pickLocalized } from '@/lib/i18n';
 import { PublicShell } from './PublicShell';
 
 interface LegalPageViewProps {
@@ -16,8 +17,7 @@ export function LegalPageView({ initialStore, kind }: LegalPageViewProps) {
     <PublicShell initialStore={initialStore}>
       {({ lang, t }) => {
         const store = initialStore.store!;
-        const displayStoreName =
-          lang === 'hi' && store.storeNameHi ? store.storeNameHi : store.storeName;
+        const displayStoreName = pickLocalized(lang, store.storeName, store.storeNameHi, store.storeNameMr);
 
         const content = {
           privacy: {

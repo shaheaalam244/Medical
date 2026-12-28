@@ -16,6 +16,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { PublicStorePayload } from '@/types/api';
+import { pickLocalized } from '@/lib/i18n';
 import { PublicShell } from './PublicShell';
 
 export function LicencePageClient({ initialStore }: { initialStore: PublicStorePayload }) {
@@ -25,7 +26,7 @@ export function LicencePageClient({ initialStore }: { initialStore: PublicStoreP
         const store = initialStore.store!;
         const licences = initialStore.licences || [];
         const displayAddress =
-          lang === 'hi' && store.licensedAddressHi ? store.licensedAddressHi : store.licensedAddress;
+          pickLocalized(lang, store.licensedAddress, store.licensedAddressHi, store.licensedAddressMr);
 
         return (
           <main className="max-w-[1180px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
@@ -143,11 +144,11 @@ export function AboutPageClient({ initialStore }: { initialStore: PublicStorePay
     <PublicShell initialStore={initialStore}>
       {({ lang, t }) => {
         const store = initialStore.store!;
-        const displayName = lang === 'hi' && store.storeNameHi ? store.storeNameHi : store.storeName;
+        const displayName = pickLocalized(lang, store.storeName, store.storeNameHi, store.storeNameMr);
         const displayAddress =
-          lang === 'hi' && store.licensedAddressHi ? store.licensedAddressHi : store.licensedAddress;
+          pickLocalized(lang, store.licensedAddress, store.licensedAddressHi, store.licensedAddressMr);
         const displayHours =
-          lang === 'hi' && store.openingHoursHi ? store.openingHoursHi : store.openingHours;
+          pickLocalized(lang, store.openingHours, store.openingHoursHi, store.openingHoursMr);
 
         return (
           <main className="max-w-[1180px] w-full mx-auto px-4 sm:px-6 py-6">
@@ -199,9 +200,9 @@ export function ContactPageClient({ initialStore }: { initialStore: PublicStoreP
       {({ lang, t }) => {
         const store = initialStore.store!;
         const displayAddress =
-          lang === 'hi' && store.licensedAddressHi ? store.licensedAddressHi : store.licensedAddress;
+          pickLocalized(lang, store.licensedAddress, store.licensedAddressHi, store.licensedAddressMr);
         const displayHours =
-          lang === 'hi' && store.openingHoursHi ? store.openingHoursHi : store.openingHours;
+          pickLocalized(lang, store.openingHours, store.openingHoursHi, store.openingHoursMr);
 
         const copyAddr = async () => {
           await navigator.clipboard?.writeText(displayAddress);
@@ -321,6 +322,24 @@ const FAQS = {
     {
       q: 'क्या कीमत देखने के लिए लॉगिन या ऐप ज़रूरी है?',
       a: 'नहीं। बिना लॉगिन, OTP या ऐप के सभी जानकारी देखी जा सकती है।',
+    },
+  ],
+  mr: [
+    {
+      q: '"शेवटचा पूर्ण स्टॉक आढावा" म्हणजे काय?',
+      a: 'स्टोअर स्टाफने संपूर्ण औषध साठ्याची प्रत्यक्ष तपासणी केव्हा केली याची नेमकी तारीख आणि वेळ (IST) येथे दिसते. दिवसभरातील काउंटर विक्रीमुळे प्रत्यक्ष संख्येत थोडा बदल होऊ शकतो.',
+    },
+    {
+      q: 'मुदत संपलेले किंवा परत मागवलेले बॅच उपलब्ध दाखवले जातात का?',
+      a: 'नाही. मुदत संपलेले, परत मागवलेले आणि वेगळे ठेवलेले बॅच विक्रीयोग्य साठ्यातून आपोआप वगळले जातात.',
+    },
+    {
+      q: 'या वेबसाइटवरून औषधे ऑर्डर करता येतात किंवा प्रिस्क्रिप्शन अपलोड करता येते का?',
+      a: 'नाही. ही वेबसाइट केवळ काउंटर उपलब्धता, MRP, विक्री किंमत आणि परवाना तपशील पाहण्यासाठी आहे.',
+    },
+    {
+      q: 'किंमती तपासण्यासाठी खाते किंवा मोबाईल अ‍ॅप आवश्यक आहे का?',
+      a: 'नाही. लॉगिन, OTP किंवा अ‍ॅपशिवाय सर्व सार्वजनिक माहिती पाहता येते.',
     },
   ],
 };

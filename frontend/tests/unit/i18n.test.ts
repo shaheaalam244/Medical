@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { formatInr } from '../../src/lib/api';
-import { COPY } from '../../src/lib/i18n';
+import { formatInr, formatPublicPrice } from '../../src/lib/api';
+import { COPY, pickLocalized } from '../../src/lib/i18n';
+import { publicLanguages } from '../../src/components/PublicNavbar';
 import {
   isWhitespaceOnly,
   normalizeMultiline,
@@ -14,10 +15,18 @@ describe('Frontend utilities', () => {
     expect(formatInr(20500)).toBe('₹205.00');
   });
 
-  it('has matching keys for English and Hindi translations', () => {
+  it('has matching keys for English, Hindi, and Marathi translations', () => {
     const enKeys = Object.keys(COPY.en).sort();
     const hiKeys = Object.keys(COPY.hi).sort();
+    const mrKeys = Object.keys(COPY.mr).sort();
     expect(enKeys).toEqual(hiKeys);
+    expect(enKeys).toEqual(mrKeys);
+    expect(pickLocalized('mr', 'Store', 'स्टोर', 'स्टोअर')).toBe('स्टोअर');
+    expect(pickLocalized('mr', 'Store', 'स्टोर', '')).toBe('Store');
+    expect(formatPublicPrice(0, 'mr')).toBe('किंमत उपलब्ध नाही');
+    expect(publicLanguages({ enableHindi: true, enableMarathi: true, showLanguageSwitch: true } as never)).toEqual(['en', 'hi', 'mr']);
+    expect(publicLanguages({ enableHindi: false, enableMarathi: true, showLanguageSwitch: true } as never)).toEqual(['en', 'mr']);
+    expect(publicLanguages({ enableHindi: true, enableMarathi: false, showLanguageSwitch: false } as never)).toEqual(['en']);
   });
 
   it('normalizes whitespace without breaking internal spaces or Hindi text', () => {

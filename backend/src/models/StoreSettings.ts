@@ -4,8 +4,10 @@ export interface IStoreSettings extends Document {
   singletonKey: string;
   storeName: string;
   storeNameHi: string;
+  storeNameMr: string;
   tagline: string;
   taglineHi: string;
+  taglineMr: string;
   logoFilename: string | null;
   faviconFilename: string | null;
   themeColor: string;
@@ -27,10 +29,13 @@ export interface IStoreSettings extends Document {
   };
   locality: string;
   localityHi: string;
+  localityMr: string;
   lowStockThreshold: number;
   businessType: 'retail' | 'hospital';
   developerCredit: string;
   officialNoticeUrl: string;
+  enableHindi?: boolean;
+  enableMarathi?: boolean;
   showLanguageSwitch: boolean;
   showCallButton: boolean;
   showVisitBanner: boolean;
@@ -43,20 +48,25 @@ export interface IStoreSettings extends Document {
   };
   heroLine1En: string;
   heroLine1Hi: string;
+  heroLine1Mr: string;
   heroLine2En: string;
   heroLine2Hi: string;
+  heroLine2Mr: string;
   searchPlaceholderEn: string;
   searchPlaceholderHi: string;
+  searchPlaceholderMr: string;
   popularSearches: string[];
   noticeEnabled: boolean;
   noticeTextEn: string;
   noticeTextHi: string;
+  noticeTextMr: string;
   showStaffButton: boolean;
   staffButtonAction: 'login' | 'call';
   ownerName: string;
   licenceHolderName: string;
   licensedAddress: string;
   licensedAddressHi: string;
+  licensedAddressMr: string;
   city: string;
   district: string;
   stateName: string;
@@ -69,6 +79,7 @@ export interface IStoreSettings extends Document {
   structuredHours: Record<string, { open: boolean; openTime: string; closeTime: string }> | null;
   landmark: string;
   landmarkHi: string;
+  landmarkMr: string;
   cityDistrict: string;
   statePin: string;
   weeklySchedule: {
@@ -84,14 +95,17 @@ export interface IStoreSettings extends Document {
   email: string;
   openingHours: string;
   openingHoursHi: string;
+  openingHoursMr: string;
   openTime24: string;
   closeTime24: string;
   weeklyHolidays: string;
   specialClosures: string;
   beforeVisitEn: string;
   beforeVisitHi: string;
+  beforeVisitMr: string;
   beforeVisitSubEn: string;
   beforeVisitSubHi: string;
+  beforeVisitSubMr: string;
   mapUrl: string;
   reviewIntervalDays: number;
   reviewReminderDays: number[];
@@ -121,8 +135,10 @@ const StoreSettingsSchema = new Schema<IStoreSettings>(
     singletonKey: { type: String, required: true, unique: true, default: 'STORE_SINGLETON' },
     storeName: { type: String, default: '' },
     storeNameHi: { type: String, default: '' },
+    storeNameMr: { type: String, default: '' },
     tagline: { type: String, default: '' },
     taglineHi: { type: String, default: '' },
+    taglineMr: { type: String, default: '' },
     logoFilename: { type: String, default: null },
     faviconFilename: { type: String, default: null },
     themeColor: { type: String, default: '#063E40' },
@@ -155,6 +171,7 @@ const StoreSettingsSchema = new Schema<IStoreSettings>(
     },
     locality: { type: String, default: '' },
     localityHi: { type: String, default: '' },
+    localityMr: { type: String, default: '' },
     lowStockThreshold: { type: Number, default: 5, min: 0, max: 500 },
     businessType: { type: String, enum: ['retail', 'hospital'], default: 'retail' },
     developerCredit: { type: String, default: '' },
@@ -163,6 +180,8 @@ const StoreSettingsSchema = new Schema<IStoreSettings>(
       default:
         'https://information.up.gov.in/admin/UploadDocument/OtherPress/compressed_3c9436ef-2fba-4503-9d72-81340ec9eba5.pdf',
     },
+    enableHindi: { type: Boolean, default: undefined },
+    enableMarathi: { type: Boolean, default: false },
     showLanguageSwitch: { type: Boolean, default: true },
     showCallButton: { type: Boolean, default: true },
     showVisitBanner: { type: Boolean, default: true },
@@ -178,20 +197,25 @@ const StoreSettingsSchema = new Schema<IStoreSettings>(
     },
     heroLine1En: { type: String, default: 'Find medicines' },
     heroLine1Hi: { type: String, default: 'अपने नज़दीक' },
+    heroLine1Mr: { type: String, default: 'तुमच्या जवळ' },
     heroLine2En: { type: String, default: 'near you.' },
     heroLine2Hi: { type: String, default: 'दवाइयाँ खोजें।' },
+    heroLine2Mr: { type: String, default: 'औषधे शोधा.' },
     searchPlaceholderEn: { type: String, default: 'Medicine name or salt' },
     searchPlaceholderHi: { type: String, default: 'दवा का नाम या साल्ट लिखें' },
+    searchPlaceholderMr: { type: String, default: 'औषधाचे नाव किंवा सॉल्ट लिहा' },
     popularSearches: { type: [String], default: ['Dolo 650', 'Vitamin C', 'ORS'] },
     noticeEnabled: { type: Boolean, default: true },
     noticeTextEn: { type: String, default: '' },
     noticeTextHi: { type: String, default: '' },
+    noticeTextMr: { type: String, default: '' },
     showStaffButton: { type: Boolean, default: true },
     staffButtonAction: { type: String, enum: ['login', 'call'], default: 'login' },
     ownerName: { type: String, default: '' },
     licenceHolderName: { type: String, default: '' },
     licensedAddress: { type: String, default: '' },
     licensedAddressHi: { type: String, default: '' },
+    licensedAddressMr: { type: String, default: '' },
     city: { type: String, default: '' },
     district: { type: String, default: '' },
     stateName: { type: String, default: '' },
@@ -204,6 +228,7 @@ const StoreSettingsSchema = new Schema<IStoreSettings>(
     structuredHours: { type: Schema.Types.Mixed, default: null },
     landmark: { type: String, default: '' },
     landmarkHi: { type: String, default: '' },
+    landmarkMr: { type: String, default: '' },
     cityDistrict: { type: String, default: '' },
     statePin: { type: String, default: '' },
     weeklySchedule: {
@@ -230,6 +255,7 @@ const StoreSettingsSchema = new Schema<IStoreSettings>(
     email: { type: String, default: '' },
     openingHours: { type: String, default: '' },
     openingHoursHi: { type: String, default: '' },
+    openingHoursMr: { type: String, default: '' },
     openTime24: { type: String, default: '09:00' },
     closeTime24: { type: String, default: '21:00' },
     weeklyHolidays: { type: String, default: '' },
@@ -244,6 +270,11 @@ const StoreSettingsSchema = new Schema<IStoreSettings>(
       default:
         'कृपया प्रिस्क्रिप्शन दवाओं के लिए वैध प्रिस्क्रिप्शन साथ लाएँ। दवाओं की कीमत और उपलब्धता बदल सकती है। आने से पहले स्टॉक की पुष्टि के लिए स्टोर से संपर्क करें।',
     },
+    beforeVisitMr: {
+      type: String,
+      default:
+        'कृपया प्रिस्क्रिप्शन औषधांसाठी वैध प्रिस्क्रिप्शन सोबत आणा. औषधांच्या किमती आणि उपलब्धता बदलू शकतात. स्टोअरला भेट देण्यापूर्वी सध्याचा साठा तपासण्यासाठी संपर्क साधा.',
+    },
     beforeVisitSubEn: {
       type: String,
       default: 'Medicines are supplied directly at the pharmacy.',
@@ -251,6 +282,10 @@ const StoreSettingsSchema = new Schema<IStoreSettings>(
     beforeVisitSubHi: {
       type: String,
       default: 'दवाइयाँ सीधे फार्मेसी काउंटर पर दी जाती हैं।',
+    },
+    beforeVisitSubMr: {
+      type: String,
+      default: 'औषधे थेट फार्मसी काउंटरवर दिली जातात.',
     },
     mapUrl: { type: String, default: '' },
     reviewIntervalDays: { type: Number, default: 7, min: 1, max: 30 },

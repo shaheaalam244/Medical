@@ -22,7 +22,9 @@ import { getRequestId, sendError, sendSuccess } from '../../utils/response.js';
 import { zCleanString } from '../../utils/normalize.js';
 import {
   syncBilingualField,
+  syncMarathiField,
   translateEnglishToHindi,
+  translateEnglishToMarathi,
   TranslationMetaMap,
   TranslationMode,
 } from '../../services/translation.js';
@@ -431,8 +433,10 @@ adminDashboardRouter.get('/settings', async (_req, res) => {
   return sendSuccess(res, {
     storeName: settings.storeName,
     storeNameHi: settings.storeNameHi,
+    storeNameMr: settings.storeNameMr || '',
     tagline: settings.tagline,
     taglineHi: settings.taglineHi,
+    taglineMr: settings.taglineMr || '',
     logoUrl: settings.logoFilename ? resolvePublicImageUrl(settings.logoFilename) : null,
     faviconUrl: settings.faviconFilename ? resolvePublicImageUrl(settings.faviconFilename) : null,
     storePhotoUrl: settings.storePhotoFilename
@@ -459,13 +463,16 @@ adminDashboardRouter.get('/settings', async (_req, res) => {
       updatedBy: '',
     },
     themeColor: settings.themeColor,
-    defaultLanguage: settings.defaultLanguage || 'en',
+    defaultLanguage: 'en',
     locality: settings.locality || '',
     localityHi: settings.localityHi || '',
+    localityMr: settings.localityMr || '',
     lowStockThreshold: settings.lowStockThreshold ?? 5,
     businessType: settings.businessType || 'retail',
     developerCredit: settings.developerCredit || '',
     officialNoticeUrl: settings.officialNoticeUrl || '',
+    enableHindi: settings.enableHindi !== false,
+    enableMarathi: settings.enableMarathi === true,
     showLanguageSwitch: settings.showLanguageSwitch !== false,
     showCallButton: settings.showCallButton !== false,
     showVisitBanner: settings.showVisitBanner !== false,
@@ -478,10 +485,13 @@ adminDashboardRouter.get('/settings', async (_req, res) => {
     },
     heroLine1En: settings.heroLine1En || 'Find medicines',
     heroLine1Hi: settings.heroLine1Hi || 'अपने नज़दीक',
+    heroLine1Mr: settings.heroLine1Mr || 'तुमच्या जवळ',
     heroLine2En: settings.heroLine2En || 'near you.',
     heroLine2Hi: settings.heroLine2Hi || 'दवाइयाँ खोजें।',
+    heroLine2Mr: settings.heroLine2Mr || 'औषधे शोधा.',
     searchPlaceholderEn: settings.searchPlaceholderEn || 'Medicine name or salt',
     searchPlaceholderHi: settings.searchPlaceholderHi || 'दवा का नाम या साल्ट लिखें',
+    searchPlaceholderMr: settings.searchPlaceholderMr || 'औषधाचे नाव किंवा सॉल्ट लिहा',
     popularSearches:
       Array.isArray(settings.popularSearches) && settings.popularSearches.length > 0
         ? settings.popularSearches
@@ -489,6 +499,7 @@ adminDashboardRouter.get('/settings', async (_req, res) => {
     noticeEnabled: settings.noticeEnabled !== false,
     noticeTextEn: settings.noticeTextEn || '',
     noticeTextHi: settings.noticeTextHi || '',
+    noticeTextMr: settings.noticeTextMr || '',
     translations: settings.translations || {},
     showStaffButton: settings.showStaffButton !== false,
     staffButtonAction: settings.staffButtonAction || 'login',
@@ -496,6 +507,7 @@ adminDashboardRouter.get('/settings', async (_req, res) => {
     licenceHolderName: settings.licenceHolderName,
     licensedAddress: settings.licensedAddress,
     licensedAddressHi: settings.licensedAddressHi,
+    licensedAddressMr: settings.licensedAddressMr || '',
     city: settings.city || '',
     district: settings.district || '',
     stateName: settings.stateName || '',
@@ -505,6 +517,7 @@ adminDashboardRouter.get('/settings', async (_req, res) => {
     whatsappNumber: settings.whatsappNumber || '',
     landmark: settings.landmark || '',
     landmarkHi: settings.landmarkHi || '',
+    landmarkMr: settings.landmarkMr || '',
     cityDistrict: settings.cityDistrict || '',
     statePin: settings.statePin || '',
     is24Hours: Boolean(settings.is24Hours),
@@ -523,14 +536,17 @@ adminDashboardRouter.get('/settings', async (_req, res) => {
     email: settings.email,
     openingHours: settings.openingHours,
     openingHoursHi: settings.openingHoursHi,
+    openingHoursMr: settings.openingHoursMr || '',
     openTime24: settings.openTime24 || '09:00',
     closeTime24: settings.closeTime24 || '21:00',
     weeklyHolidays: settings.weeklyHolidays || '',
     specialClosures: settings.specialClosures || '',
     beforeVisitEn: settings.beforeVisitEn || '',
     beforeVisitHi: settings.beforeVisitHi || '',
+    beforeVisitMr: settings.beforeVisitMr || '',
     beforeVisitSubEn: settings.beforeVisitSubEn || '',
     beforeVisitSubHi: settings.beforeVisitSubHi || '',
+    beforeVisitSubMr: settings.beforeVisitSubMr || '',
     mapUrl: settings.mapUrl,
     reviewIntervalDays: settings.reviewIntervalDays,
     reviewReminderDays: settings.reviewReminderDays,
@@ -543,16 +559,21 @@ adminDashboardRouter.get('/settings', async (_req, res) => {
 const UpdateSettingsSchema = z.object({
   storeName: zCleanString({ min: 2, max: 120, message: 'Store name is required' }),
   storeNameHi: zCleanString({ max: 120 }).default(''),
+  storeNameMr: zCleanString({ max: 120 }).optional(),
   tagline: zCleanString({ max: 160 }).default(''),
   taglineHi: zCleanString({ max: 160 }).default(''),
+  taglineMr: zCleanString({ max: 160 }).optional(),
   themeColor: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, 'Theme color must be a 6-digit hex color'),
   defaultLanguage: z.enum(['en', 'hi']).optional(),
   locality: z.string().trim().max(120).optional(),
   localityHi: z.string().trim().max(120).optional(),
+  localityMr: z.string().trim().max(120).optional(),
   lowStockThreshold: z.coerce.number().int().min(0).max(500).optional(),
   businessType: z.enum(['retail', 'hospital']).optional(),
   developerCredit: z.string().trim().max(160).optional(),
   officialNoticeUrl: z.string().trim().max(500).optional(),
+  enableHindi: z.boolean().optional(),
+  enableMarathi: z.boolean().optional(),
   showLanguageSwitch: z.boolean().optional(),
   showCallButton: z.boolean().optional(),
   showVisitBanner: z.boolean().optional(),
@@ -567,14 +588,18 @@ const UpdateSettingsSchema = z.object({
     .optional(),
   heroLine1En: z.string().trim().max(80).optional(),
   heroLine1Hi: z.string().trim().max(80).optional(),
+  heroLine1Mr: z.string().trim().max(80).optional(),
   heroLine2En: z.string().trim().max(80).optional(),
   heroLine2Hi: z.string().trim().max(80).optional(),
+  heroLine2Mr: z.string().trim().max(80).optional(),
   searchPlaceholderEn: z.string().trim().max(80).optional(),
   searchPlaceholderHi: z.string().trim().max(80).optional(),
+  searchPlaceholderMr: z.string().trim().max(80).optional(),
   popularSearches: z.array(z.string().trim().min(1).max(60)).max(8).optional(),
   noticeEnabled: z.boolean().optional(),
   noticeTextEn: z.string().trim().max(240).optional(),
   noticeTextHi: z.string().trim().max(240).optional(),
+  noticeTextMr: z.string().trim().max(240).optional(),
   showStaffButton: z.boolean().optional(),
   staffButtonAction: z.enum(['login', 'call']).optional(),
   latitude: z.string().trim().max(40).optional(),
@@ -583,6 +608,7 @@ const UpdateSettingsSchema = z.object({
   licenceHolderName: z.string().trim().min(2, 'Licence holder name is required').max(120),
   licensedAddress: z.string().trim().min(5, 'Licensed address is required').max(300),
   licensedAddressHi: z.string().trim().max(300).default(''),
+  licensedAddressMr: z.string().trim().max(300).optional(),
   city: z.string().trim().max(80).optional(),
   district: z.string().trim().max(80).optional(),
   stateName: z.string().trim().max(80).optional(),
@@ -606,6 +632,7 @@ const UpdateSettingsSchema = z.object({
     .nullable(),
   landmark: z.string().trim().max(160).optional(),
   landmarkHi: z.string().trim().max(160).optional(),
+  landmarkMr: z.string().trim().max(160).optional(),
   cityDistrict: z.string().trim().max(120).optional(),
   statePin: z.string().trim().max(120).optional(),
   weeklySchedule: z
@@ -622,14 +649,17 @@ const UpdateSettingsSchema = z.object({
   email: z.string().trim().email('Invalid email').or(z.literal('')).default(''),
   openingHours: z.string().trim().min(2, 'Opening hours are required').max(120),
   openingHoursHi: z.string().trim().max(120).default(''),
+  openingHoursMr: z.string().trim().max(120).optional(),
   openTime24: z.string().trim().max(10).optional(),
   closeTime24: z.string().trim().max(10).optional(),
   weeklyHolidays: z.string().trim().max(120).optional(),
   specialClosures: z.string().trim().max(300).optional(),
   beforeVisitEn: z.string().trim().max(500).optional(),
   beforeVisitHi: z.string().trim().max(500).optional(),
+  beforeVisitMr: z.string().trim().max(500).optional(),
   beforeVisitSubEn: z.string().trim().max(240).optional(),
   beforeVisitSubHi: z.string().trim().max(240).optional(),
+  beforeVisitSubMr: z.string().trim().max(240).optional(),
   mapUrl: z.string().trim().max(500).default(''),
   reviewIntervalDays: z.coerce.number().int().min(1).max(30).default(7),
   isPublished: z.boolean().optional(),
@@ -682,12 +712,38 @@ adminDashboardRouter.put('/settings', async (req: AuthenticatedRequest, res) => 
     return synced.hindi;
   };
 
+  const runFieldSyncMr = async (
+    key: string,
+    sourceText: string,
+    currentMarathi: string,
+    incomingMarathi: string | undefined,
+    mode: TranslationMode
+  ) => {
+    const mrKey = `${key}Mr`;
+    const synced = await syncMarathiField({
+      sourceText,
+      currentMarathi,
+      incomingMarathi,
+      meta: prevTrans[mrKey],
+      mode,
+    });
+    nextTrans[mrKey] = synced.meta;
+    return synced.marathi;
+  };
+
   settings.storeName = data.storeName;
   settings.storeNameHi = await runFieldSync(
     'storeName',
     data.storeName,
     settings.storeNameHi,
     data.storeNameHi,
+    'transliterate'
+  );
+  settings.storeNameMr = await runFieldSyncMr(
+    'storeName',
+    data.storeName,
+    settings.storeNameMr || '',
+    data.storeNameMr,
     'transliterate'
   );
   settings.tagline = data.tagline;
@@ -698,8 +754,17 @@ adminDashboardRouter.put('/settings', async (req: AuthenticatedRequest, res) => 
     data.taglineHi,
     'translate'
   );
+  settings.taglineMr = await runFieldSyncMr(
+    'tagline',
+    data.tagline,
+    settings.taglineMr || '',
+    data.taglineMr,
+    'translate'
+  );
   settings.themeColor = data.themeColor;
-  if (data.defaultLanguage) settings.defaultLanguage = data.defaultLanguage;
+  if (typeof data.enableHindi === 'boolean') settings.enableHindi = data.enableHindi;
+  if (typeof data.enableMarathi === 'boolean') settings.enableMarathi = data.enableMarathi;
+  settings.defaultLanguage = 'en';
   if (typeof data.locality === 'string') {
     settings.locality = data.locality;
     settings.localityHi = await runFieldSync(
@@ -709,8 +774,16 @@ adminDashboardRouter.put('/settings', async (req: AuthenticatedRequest, res) => 
       data.localityHi,
       'transliterate'
     );
-  } else if (typeof data.localityHi === 'string') {
-    settings.localityHi = data.localityHi;
+    settings.localityMr = await runFieldSyncMr(
+      'locality',
+      data.locality,
+      settings.localityMr || '',
+      data.localityMr,
+      'transliterate'
+    );
+  } else {
+    if (typeof data.localityHi === 'string') settings.localityHi = data.localityHi;
+    if (typeof data.localityMr === 'string') settings.localityMr = data.localityMr;
   }
   if (typeof data.lowStockThreshold === 'number') settings.lowStockThreshold = data.lowStockThreshold;
   if (data.businessType) settings.businessType = data.businessType;
@@ -730,8 +803,16 @@ adminDashboardRouter.put('/settings', async (req: AuthenticatedRequest, res) => 
       data.heroLine1Hi,
       'translate'
     );
-  } else if (typeof data.heroLine1Hi === 'string') {
-    settings.heroLine1Hi = data.heroLine1Hi;
+    settings.heroLine1Mr = await runFieldSyncMr(
+      'heroLine1',
+      data.heroLine1En,
+      settings.heroLine1Mr || '',
+      data.heroLine1Mr,
+      'translate'
+    );
+  } else {
+    if (typeof data.heroLine1Hi === 'string') settings.heroLine1Hi = data.heroLine1Hi;
+    if (typeof data.heroLine1Mr === 'string') settings.heroLine1Mr = data.heroLine1Mr;
   }
   if (typeof data.heroLine2En === 'string') {
     settings.heroLine2En = data.heroLine2En;
@@ -742,8 +823,16 @@ adminDashboardRouter.put('/settings', async (req: AuthenticatedRequest, res) => 
       data.heroLine2Hi,
       'translate'
     );
-  } else if (typeof data.heroLine2Hi === 'string') {
-    settings.heroLine2Hi = data.heroLine2Hi;
+    settings.heroLine2Mr = await runFieldSyncMr(
+      'heroLine2',
+      data.heroLine2En,
+      settings.heroLine2Mr || '',
+      data.heroLine2Mr,
+      'translate'
+    );
+  } else {
+    if (typeof data.heroLine2Hi === 'string') settings.heroLine2Hi = data.heroLine2Hi;
+    if (typeof data.heroLine2Mr === 'string') settings.heroLine2Mr = data.heroLine2Mr;
   }
   if (typeof data.searchPlaceholderEn === 'string') {
     settings.searchPlaceholderEn = data.searchPlaceholderEn;
@@ -754,8 +843,16 @@ adminDashboardRouter.put('/settings', async (req: AuthenticatedRequest, res) => 
       data.searchPlaceholderHi,
       'translate'
     );
-  } else if (typeof data.searchPlaceholderHi === 'string') {
-    settings.searchPlaceholderHi = data.searchPlaceholderHi;
+    settings.searchPlaceholderMr = await runFieldSyncMr(
+      'searchPlaceholder',
+      data.searchPlaceholderEn,
+      settings.searchPlaceholderMr || '',
+      data.searchPlaceholderMr,
+      'translate'
+    );
+  } else {
+    if (typeof data.searchPlaceholderHi === 'string') settings.searchPlaceholderHi = data.searchPlaceholderHi;
+    if (typeof data.searchPlaceholderMr === 'string') settings.searchPlaceholderMr = data.searchPlaceholderMr;
   }
   if (Array.isArray(data.popularSearches)) settings.popularSearches = data.popularSearches;
   if (typeof data.noticeEnabled === 'boolean') settings.noticeEnabled = data.noticeEnabled;
@@ -768,8 +865,16 @@ adminDashboardRouter.put('/settings', async (req: AuthenticatedRequest, res) => 
       data.noticeTextHi,
       'translate'
     );
-  } else if (typeof data.noticeTextHi === 'string') {
-    settings.noticeTextHi = data.noticeTextHi;
+    settings.noticeTextMr = await runFieldSyncMr(
+      'noticeText',
+      data.noticeTextEn,
+      settings.noticeTextMr || '',
+      data.noticeTextMr,
+      'translate'
+    );
+  } else {
+    if (typeof data.noticeTextHi === 'string') settings.noticeTextHi = data.noticeTextHi;
+    if (typeof data.noticeTextMr === 'string') settings.noticeTextMr = data.noticeTextMr;
   }
   if (typeof data.showStaffButton === 'boolean') settings.showStaffButton = data.showStaffButton;
   if (data.staffButtonAction) settings.staffButtonAction = data.staffButtonAction;
@@ -804,6 +909,13 @@ adminDashboardRouter.put('/settings', async (req: AuthenticatedRequest, res) => 
     data.licensedAddressHi,
     'transliterate'
   );
+  settings.licensedAddressMr = await runFieldSyncMr(
+    'licensedAddress',
+    data.licensedAddress,
+    settings.licensedAddressMr || '',
+    data.licensedAddressMr,
+    'transliterate'
+  );
   settings.phone = data.phone;
   if (typeof data.whatsappNumber === 'string') settings.whatsappNumber = data.whatsappNumber;
   if (typeof data.landmark === 'string') {
@@ -815,8 +927,16 @@ adminDashboardRouter.put('/settings', async (req: AuthenticatedRequest, res) => 
       data.landmarkHi,
       'transliterate'
     );
-  } else if (typeof data.landmarkHi === 'string') {
-    settings.landmarkHi = data.landmarkHi;
+    settings.landmarkMr = await runFieldSyncMr(
+      'landmark',
+      data.landmark,
+      settings.landmarkMr || '',
+      data.landmarkMr,
+      'transliterate'
+    );
+  } else {
+    if (typeof data.landmarkHi === 'string') settings.landmarkHi = data.landmarkHi;
+    if (typeof data.landmarkMr === 'string') settings.landmarkMr = data.landmarkMr;
   }
   if (typeof data.cityDistrict === 'string') settings.cityDistrict = data.cityDistrict;
   if (typeof data.statePin === 'string') settings.statePin = data.statePin;
@@ -828,6 +948,13 @@ adminDashboardRouter.put('/settings', async (req: AuthenticatedRequest, res) => 
     data.openingHours,
     settings.openingHoursHi,
     data.openingHoursHi,
+    'hours'
+  );
+  settings.openingHoursMr = await runFieldSyncMr(
+    'openingHours',
+    data.openingHours,
+    settings.openingHoursMr || '',
+    data.openingHoursMr,
     'hours'
   );
   if (typeof data.openTime24 === 'string') settings.openTime24 = data.openTime24;
@@ -843,8 +970,16 @@ adminDashboardRouter.put('/settings', async (req: AuthenticatedRequest, res) => 
       data.beforeVisitHi,
       'translate'
     );
-  } else if (typeof data.beforeVisitHi === 'string') {
-    settings.beforeVisitHi = data.beforeVisitHi;
+    settings.beforeVisitMr = await runFieldSyncMr(
+      'beforeVisit',
+      data.beforeVisitEn,
+      settings.beforeVisitMr || '',
+      data.beforeVisitMr,
+      'translate'
+    );
+  } else {
+    if (typeof data.beforeVisitHi === 'string') settings.beforeVisitHi = data.beforeVisitHi;
+    if (typeof data.beforeVisitMr === 'string') settings.beforeVisitMr = data.beforeVisitMr;
   }
   if (typeof data.beforeVisitSubEn === 'string') {
     settings.beforeVisitSubEn = data.beforeVisitSubEn;
@@ -855,8 +990,16 @@ adminDashboardRouter.put('/settings', async (req: AuthenticatedRequest, res) => 
       data.beforeVisitSubHi,
       'translate'
     );
-  } else if (typeof data.beforeVisitSubHi === 'string') {
-    settings.beforeVisitSubHi = data.beforeVisitSubHi;
+    settings.beforeVisitSubMr = await runFieldSyncMr(
+      'beforeVisitSub',
+      data.beforeVisitSubEn,
+      settings.beforeVisitSubMr || '',
+      data.beforeVisitSubMr,
+      'translate'
+    );
+  } else {
+    if (typeof data.beforeVisitSubHi === 'string') settings.beforeVisitSubHi = data.beforeVisitSubHi;
+    if (typeof data.beforeVisitSubMr === 'string') settings.beforeVisitSubMr = data.beforeVisitSubMr;
   }
   settings.translations = nextTrans;
   settings.mapUrl = data.mapUrl;
@@ -1504,14 +1647,21 @@ adminDashboardRouter.post('/translations/preview', async (req, res) => {
   const schema = z.object({
     text: z.string().max(2000),
     mode: z.enum(['translate', 'transliterate', 'hours']).default('translate'),
+    targetLang: z.enum(['hi', 'mr']).default('hi'),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     return sendError(res, 400, 'VALIDATION_ERROR', 'Invalid translation preview request');
   }
-  const result = await translateEnglishToHindi(parsed.data.text, parsed.data.mode);
+  const result =
+    parsed.data.targetLang === 'mr'
+      ? await translateEnglishToMarathi(parsed.data.text, parsed.data.mode)
+      : await translateEnglishToHindi(parsed.data.text, parsed.data.mode);
   return sendSuccess(res, {
     hindi: result.text,
+    marathi: result.text,
+    translated: result.text,
+    targetLang: parsed.data.targetLang,
     provider: result.provider,
     status: result.ok ? 'ready' : 'unavailable',
   });
@@ -1538,32 +1688,59 @@ adminDashboardRouter.post('/translations/backfill', async (req: AuthenticatedReq
       | 'heroLine2Hi'
       | 'searchPlaceholderHi'
       | 'noticeTextHi',
+    mrField:
+      | 'storeNameMr'
+      | 'taglineMr'
+      | 'localityMr'
+      | 'licensedAddressMr'
+      | 'landmarkMr'
+      | 'openingHoursMr'
+      | 'heroLine1Mr'
+      | 'heroLine2Mr'
+      | 'searchPlaceholderMr'
+      | 'noticeTextMr',
     mode: TranslationMode
   ) => {
-    if (!enVal?.trim() || (settings[hiField] && settings[hiField].trim())) return;
-    const synced = await syncBilingualField({
-      sourceText: enVal,
-      currentHindi: settings[hiField],
-      meta: prevTrans[key],
-      mode,
-    });
-    if (synced.hindi) {
-      settings[hiField] = synced.hindi;
-      prevTrans[key] = synced.meta;
-      updatedFields++;
+    if (!enVal?.trim()) return;
+    if (!(settings[hiField] && settings[hiField].trim())) {
+      const synced = await syncBilingualField({
+        sourceText: enVal,
+        currentHindi: settings[hiField],
+        meta: prevTrans[key],
+        mode,
+      });
+      if (synced.hindi) {
+        settings[hiField] = synced.hindi;
+        prevTrans[key] = synced.meta;
+        updatedFields++;
+      }
+    }
+    if (!(settings[mrField] && settings[mrField].trim())) {
+      const mrKey = `${key}Mr`;
+      const syncedMr = await syncMarathiField({
+        sourceText: enVal,
+        currentMarathi: settings[mrField],
+        meta: prevTrans[mrKey],
+        mode,
+      });
+      if (syncedMr.marathi) {
+        settings[mrField] = syncedMr.marathi;
+        prevTrans[mrKey] = syncedMr.meta;
+        updatedFields++;
+      }
     }
   };
 
-  await fillSetting('storeName', settings.storeName, 'storeNameHi', 'transliterate');
-  await fillSetting('tagline', settings.tagline, 'taglineHi', 'translate');
-  await fillSetting('locality', settings.locality, 'localityHi', 'transliterate');
-  await fillSetting('licensedAddress', settings.licensedAddress, 'licensedAddressHi', 'transliterate');
-  await fillSetting('landmark', settings.landmark, 'landmarkHi', 'transliterate');
-  await fillSetting('openingHours', settings.openingHours, 'openingHoursHi', 'hours');
-  await fillSetting('heroLine1', settings.heroLine1En, 'heroLine1Hi', 'translate');
-  await fillSetting('heroLine2', settings.heroLine2En, 'heroLine2Hi', 'translate');
-  await fillSetting('searchPlaceholder', settings.searchPlaceholderEn, 'searchPlaceholderHi', 'translate');
-  await fillSetting('noticeText', settings.noticeTextEn, 'noticeTextHi', 'translate');
+  await fillSetting('storeName', settings.storeName, 'storeNameHi', 'storeNameMr', 'transliterate');
+  await fillSetting('tagline', settings.tagline, 'taglineHi', 'taglineMr', 'translate');
+  await fillSetting('locality', settings.locality, 'localityHi', 'localityMr', 'transliterate');
+  await fillSetting('licensedAddress', settings.licensedAddress, 'licensedAddressHi', 'licensedAddressMr', 'transliterate');
+  await fillSetting('landmark', settings.landmark, 'landmarkHi', 'landmarkMr', 'transliterate');
+  await fillSetting('openingHours', settings.openingHours, 'openingHoursHi', 'openingHoursMr', 'hours');
+  await fillSetting('heroLine1', settings.heroLine1En, 'heroLine1Hi', 'heroLine1Mr', 'translate');
+  await fillSetting('heroLine2', settings.heroLine2En, 'heroLine2Hi', 'heroLine2Mr', 'translate');
+  await fillSetting('searchPlaceholder', settings.searchPlaceholderEn, 'searchPlaceholderHi', 'searchPlaceholderMr', 'translate');
+  await fillSetting('noticeText', settings.noticeTextEn, 'noticeTextHi', 'noticeTextMr', 'translate');
 
   if (updatedFields > 0) {
     settings.translations = prevTrans;
@@ -1579,14 +1756,30 @@ adminDashboardRouter.post('/translations/backfill', async (req: AuthenticatedReq
 
   let updatedRecords = 0;
   for (const c of categories) {
+    let changed = false;
+    const t: TranslationMetaMap = {
+      ...((c.translations as TranslationMetaMap | undefined) || {}),
+    };
     if (c.name && !c.nameHindi?.trim()) {
       const synced = await syncBilingualField({ sourceText: c.name, mode: 'translate' });
       if (synced.hindi) {
         c.nameHindi = synced.hindi;
-        c.translations = { ...(c.translations || {}), name: synced.meta };
-        await c.save();
-        updatedRecords++;
+        t.name = synced.meta;
+        changed = true;
       }
+    }
+    if (c.name && !c.nameMarathi?.trim()) {
+      const syncedMr = await syncMarathiField({ sourceText: c.name, mode: 'translate' });
+      if (syncedMr.marathi) {
+        c.nameMarathi = syncedMr.marathi;
+        t.nameMr = syncedMr.meta;
+        changed = true;
+      }
+    }
+    if (changed) {
+      c.translations = t;
+      await c.save();
+      updatedRecords++;
     }
   }
   for (const f of faqs) {
@@ -1602,11 +1795,27 @@ adminDashboardRouter.post('/translations/backfill', async (req: AuthenticatedReq
         changed = true;
       }
     }
+    if (f.questionEn && !f.questionMr?.trim()) {
+      const qMr = await syncMarathiField({ sourceText: f.questionEn, mode: 'translate' });
+      if (qMr.marathi) {
+        f.questionMr = qMr.marathi;
+        t.questionMr = qMr.meta;
+        changed = true;
+      }
+    }
     if (f.answerEn && !f.answerHi?.trim()) {
       const a = await syncBilingualField({ sourceText: f.answerEn, mode: 'translate' });
       if (a.hindi) {
         f.answerHi = a.hindi;
         t.answer = a.meta;
+        changed = true;
+      }
+    }
+    if (f.answerEn && !f.answerMr?.trim()) {
+      const aMr = await syncMarathiField({ sourceText: f.answerEn, mode: 'translate' });
+      if (aMr.marathi) {
+        f.answerMr = aMr.marathi;
+        t.answerMr = aMr.meta;
         changed = true;
       }
     }
@@ -1617,14 +1826,30 @@ adminDashboardRouter.post('/translations/backfill', async (req: AuthenticatedReq
     }
   }
   for (const p of pharmacists) {
+    let changed = false;
+    const t: TranslationMetaMap = {
+      ...((p.translations as TranslationMetaMap | undefined) || {}),
+    };
     if (p.name && !p.nameHi?.trim()) {
       const synced = await syncBilingualField({ sourceText: p.name, mode: 'transliterate' });
       if (synced.hindi) {
         p.nameHi = synced.hindi;
-        p.translations = { ...(p.translations || {}), name: synced.meta };
-        await p.save();
-        updatedRecords++;
+        t.name = synced.meta;
+        changed = true;
       }
+    }
+    if (p.name && !p.nameMr?.trim()) {
+      const syncedMr = await syncMarathiField({ sourceText: p.name, mode: 'transliterate' });
+      if (syncedMr.marathi) {
+        p.nameMr = syncedMr.marathi;
+        t.nameMr = syncedMr.meta;
+        changed = true;
+      }
+    }
+    if (changed) {
+      p.translations = t;
+      await p.save();
+      updatedRecords++;
     }
   }
 

@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AdminShell } from '@/components/AdminShell';
 import { apiFetch } from '@/lib/api';
-import { HindiPreviewField } from '@/components/admin/HindiPreviewField';
+import { HindiPreviewField, MarathiPreviewField } from '@/components/admin/HindiPreviewField';
 
 interface SettingsState {
   storeName: string;
@@ -19,6 +19,8 @@ interface SettingsState {
   businessType: 'retail' | 'hospital';
   developerCredit: string;
   officialNoticeUrl: string;
+  enableHindi?: boolean;
+  enableMarathi?: boolean;
   showLanguageSwitch?: boolean;
   showCallButton?: boolean;
   showVisitBanner?: boolean;
@@ -31,14 +33,18 @@ interface SettingsState {
   };
   heroLine1En?: string;
   heroLine1Hi?: string;
+  heroLine1Mr?: string;
   heroLine2En?: string;
   heroLine2Hi?: string;
+  heroLine2Mr?: string;
   searchPlaceholderEn?: string;
   searchPlaceholderHi?: string;
+  searchPlaceholderMr?: string;
   popularSearches?: string[];
   noticeEnabled?: boolean;
   noticeTextEn?: string;
   noticeTextHi?: string;
+  noticeTextMr?: string;
   showStaffButton?: boolean;
   staffButtonAction?: 'login' | 'call';
   openTime24?: string;
@@ -47,8 +53,10 @@ interface SettingsState {
   specialClosures?: string;
   beforeVisitEn?: string;
   beforeVisitHi?: string;
+  beforeVisitMr?: string;
   beforeVisitSubEn?: string;
   beforeVisitSubHi?: string;
+  beforeVisitSubMr?: string;
   isPublished: boolean;
 }
 
@@ -180,10 +188,7 @@ export default function AdminSettingsPage() {
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">Default Public Language</label>
-                <select value={settings.defaultLanguage} onChange={(e) => setSettings({ ...settings, defaultLanguage: e.target.value as 'en' | 'hi' })} className="w-full min-h-[40px] px-3 rounded-xl border bg-white">
-                  <option value="en">English</option>
-                  <option value="hi">हिन्दी (Hindi)</option>
-                </select>
+                <div className="rounded-xl border bg-slate-50 px-3 py-2 text-sm">English · Always enabled</div>
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">Review Interval (Days)</label>
@@ -204,14 +209,16 @@ export default function AdminSettingsPage() {
                 <label className="block text-xs font-semibold mb-1">Developer Credit (optional)</label>
                 <input value={settings.developerCredit || ''} onChange={(e) => setSettings({ ...settings, developerCredit: e.target.value })} className="w-full min-h-[40px] px-3 rounded-xl border" />
               </div>
-              <label className="inline-flex items-center gap-2 text-xs font-semibold pt-2">
-                <input
-                  type="checkbox"
-                  checked={settings.showLanguageSwitch !== false}
-                  onChange={(e) => setSettings({ ...settings, showLanguageSwitch: e.target.checked })}
-                />
-                Show Language Switch in Navbar
-              </label>
+              <fieldset className="col-span-full rounded-xl border p-4">
+                <legend className="px-2 font-semibold">Website languages</legend>
+                <div className="flex flex-wrap gap-4 text-sm">
+                  <label><input type="checkbox" checked disabled /> English (default)</label>
+                  <label><input type="checkbox" checked={settings.enableHindi !== false} onChange={e=>setSettings({...settings,enableHindi:e.target.checked})} /> हिन्दी · Hindi</label>
+                  <label><input type="checkbox" checked={settings.enableMarathi === true} onChange={e=>setSettings({...settings,enableMarathi:e.target.checked})} /> मराठी · Marathi</label>
+                </div>
+                <label className="mt-3 block text-sm"><input type="checkbox" checked={settings.showLanguageSwitch !== false} onChange={e=>setSettings({...settings,showLanguageSwitch:e.target.checked})} /> Show language selector in navbar</label>
+                <p className="mt-2 text-xs text-slate-600">Public preview: English{settings.showLanguageSwitch !== false && settings.enableHindi !== false && ' · हिन्दी'}{settings.showLanguageSwitch !== false && settings.enableMarathi && ' · मराठी'}</p>
+              </fieldset>
               <label className="inline-flex items-center gap-2 text-xs font-semibold pt-2">
                 <input
                   type="checkbox"
@@ -267,11 +274,13 @@ export default function AdminSettingsPage() {
                 <label className="block text-xs font-semibold mb-1">Hero Line 1</label>
                 <input value={settings.heroLine1En ?? ''} onChange={(e) => setSettings({ ...settings, heroLine1En: e.target.value })} className="w-full min-h-[40px] px-3 rounded-xl border text-sm" />
                 <HindiPreviewField englishValue={settings.heroLine1En ?? ''} hindiValue={settings.heroLine1Hi ?? ''} onChangeHindi={(v) => setSettings({ ...settings, heroLine1Hi: v })} />
+                <MarathiPreviewField englishValue={settings.heroLine1En ?? ''} marathiValue={settings.heroLine1Mr ?? ''} onChangeMarathi={(v) => setSettings({ ...settings, heroLine1Mr: v })} />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">Hero Line 2</label>
                 <input value={settings.heroLine2En ?? ''} onChange={(e) => setSettings({ ...settings, heroLine2En: e.target.value })} className="w-full min-h-[40px] px-3 rounded-xl border text-sm" />
                 <HindiPreviewField englishValue={settings.heroLine2En ?? ''} hindiValue={settings.heroLine2Hi ?? ''} onChangeHindi={(v) => setSettings({ ...settings, heroLine2Hi: v })} />
+                <MarathiPreviewField englishValue={settings.heroLine2En ?? ''} marathiValue={settings.heroLine2Mr ?? ''} onChangeMarathi={(v) => setSettings({ ...settings, heroLine2Mr: v })} />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">Popular Searches (comma-separated)</label>
@@ -294,6 +303,7 @@ export default function AdminSettingsPage() {
                 <label className="block text-xs font-semibold mb-1">Custom Notice Text (optional)</label>
                 <input value={settings.noticeTextEn ?? ''} onChange={(e) => setSettings({ ...settings, noticeTextEn: e.target.value })} className="w-full min-h-[40px] px-3 rounded-xl border text-sm" />
                 <HindiPreviewField englishValue={settings.noticeTextEn ?? ''} hindiValue={settings.noticeTextHi ?? ''} onChangeHindi={(v) => setSettings({ ...settings, noticeTextHi: v })} />
+                <MarathiPreviewField englishValue={settings.noticeTextEn ?? ''} marathiValue={settings.noticeTextMr ?? ''} onChangeMarathi={(v) => setSettings({ ...settings, noticeTextMr: v })} />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">Open Time (24h IST, e.g. 09:00)</label>
@@ -315,6 +325,7 @@ export default function AdminSettingsPage() {
                 <label className="block text-xs font-semibold mb-1">Before Your Visit Notice</label>
                 <textarea rows={2} value={settings.beforeVisitEn ?? ''} onChange={(e) => setSettings({ ...settings, beforeVisitEn: e.target.value })} className="w-full p-2.5 rounded-xl border text-sm" />
                 <HindiPreviewField englishValue={settings.beforeVisitEn ?? ''} hindiValue={settings.beforeVisitHi ?? ''} onChangeHindi={(v) => setSettings({ ...settings, beforeVisitHi: v })} multiline />
+                <MarathiPreviewField englishValue={settings.beforeVisitEn ?? ''} marathiValue={settings.beforeVisitMr ?? ''} onChangeMarathi={(v) => setSettings({ ...settings, beforeVisitMr: v })} multiline />
               </div>
             </div>
             <button type="submit" className="min-h-[40px] px-4 rounded-xl bg-[#063E40] text-white text-xs font-semibold">

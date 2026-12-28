@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
-import { HindiPreviewField } from '@/components/admin/HindiPreviewField';
+import { HindiPreviewField, MarathiPreviewField } from '@/components/admin/HindiPreviewField';
 import { STALE_TIMES, adminKeys, useAdminContext } from '@/lib/adminQuery';
 import {
   AdminCard,
@@ -18,12 +18,16 @@ interface HomepageSettings {
   noticeEnabled: boolean;
   noticeTextEn: string;
   noticeTextHi: string;
+  noticeTextMr?: string;
   heroLine1En: string;
   heroLine1Hi: string;
+  heroLine1Mr?: string;
   heroLine2En: string;
   heroLine2Hi: string;
+  heroLine2Mr?: string;
   searchPlaceholderEn: string;
   searchPlaceholderHi: string;
+  searchPlaceholderMr?: string;
   popularSearches: string[];
   showQuickAccess: boolean;
   showVisitBanner: boolean;
@@ -125,6 +129,11 @@ export default function AdminHomepagePage() {
                 hindiValue={form.noticeTextHi || ''}
                 onChangeHindi={(v) => update('noticeTextHi', v)}
               />
+              <MarathiPreviewField
+                englishValue={form.noticeTextEn || ''}
+                marathiValue={form.noticeTextMr || ''}
+                onChangeMarathi={(v) => update('noticeTextMr', v)}
+              />
             </FormField>
           </div>
         </div>
@@ -142,6 +151,11 @@ export default function AdminHomepagePage() {
               hindiValue={form.heroLine1Hi || ''}
               onChangeHindi={(v) => update('heroLine1Hi', v)}
             />
+            <MarathiPreviewField
+              englishValue={form.heroLine1En || ''}
+              marathiValue={form.heroLine1Mr || ''}
+              onChangeMarathi={(v) => update('heroLine1Mr', v)}
+            />
           </FormField>
           <FormField label="Hero Line 2">
             <TextInput
@@ -153,6 +167,11 @@ export default function AdminHomepagePage() {
               hindiValue={form.heroLine2Hi || ''}
               onChangeHindi={(v) => update('heroLine2Hi', v)}
             />
+            <MarathiPreviewField
+              englishValue={form.heroLine2En || ''}
+              marathiValue={form.heroLine2Mr || ''}
+              onChangeMarathi={(v) => update('heroLine2Mr', v)}
+            />
           </FormField>
           <FormField label="Search Placeholder">
             <TextInput
@@ -163,6 +182,11 @@ export default function AdminHomepagePage() {
               englishValue={form.searchPlaceholderEn || ''}
               hindiValue={form.searchPlaceholderHi || ''}
               onChangeHindi={(v) => update('searchPlaceholderHi', v)}
+            />
+            <MarathiPreviewField
+              englishValue={form.searchPlaceholderEn || ''}
+              marathiValue={form.searchPlaceholderMr || ''}
+              onChangeMarathi={(v) => update('searchPlaceholderMr', v)}
             />
           </FormField>
         </div>

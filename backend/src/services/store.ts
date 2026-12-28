@@ -69,6 +69,7 @@ export async function buildStoreFrontPayload(
       id: c._id.toString(),
       name: c.name,
       nameHindi: c.nameHindi,
+      nameMarathi: (c as { nameMarathi?: string }).nameMarathi || '',
       slug: c.slug,
       image: c.image,
       backgroundColor: c.backgroundColor,
@@ -90,6 +91,7 @@ export async function buildStoreFrontPayload(
         id: `auto-${slug}`,
         name: label || slug,
         nameHindi: '',
+        nameMarathi: '',
         slug,
         image: '',
         backgroundColor: '#F3F8F5',
@@ -115,14 +117,19 @@ export async function buildStoreFrontPayload(
     store: {
       storeName: settings.storeName || (isAuthenticatedPreview ? 'Draft Store' : ''),
       storeNameHi: settings.storeNameHi,
+      storeNameMr: settings.storeNameMr || '',
       tagline: settings.tagline,
       taglineHi: settings.taglineHi,
+      taglineMr: settings.taglineMr || '',
       locality: settings.locality || '',
       localityHi: settings.localityHi || '',
+      localityMr: settings.localityMr || '',
       lowStockThreshold: settings.lowStockThreshold ?? 5,
       businessType: settings.businessType || 'retail',
       developerCredit: settings.developerCredit || '',
       officialNoticeUrl: settings.officialNoticeUrl || '',
+      enableHindi: settings.enableHindi !== false,
+      enableMarathi: settings.enableMarathi === true,
       showLanguageSwitch: settings.showLanguageSwitch !== false,
       showCallButton: settings.showCallButton !== false,
       showVisitBanner: settings.showVisitBanner !== false,
@@ -135,10 +142,13 @@ export async function buildStoreFrontPayload(
       },
       heroLine1En: settings.heroLine1En || 'Find medicines',
       heroLine1Hi: settings.heroLine1Hi || 'अपने नज़दीक',
+      heroLine1Mr: settings.heroLine1Mr || 'तुमच्या जवळ',
       heroLine2En: settings.heroLine2En || 'near you.',
       heroLine2Hi: settings.heroLine2Hi || 'दवाइयाँ खोजें।',
+      heroLine2Mr: settings.heroLine2Mr || 'औषधे शोधा.',
       searchPlaceholderEn: settings.searchPlaceholderEn || 'Medicine name or salt',
       searchPlaceholderHi: settings.searchPlaceholderHi || 'दवा का नाम या साल्ट लिखें',
+      searchPlaceholderMr: settings.searchPlaceholderMr || 'औषधाचे नाव किंवा सॉल्ट लिहा',
       popularSearches:
         Array.isArray(settings.popularSearches) && settings.popularSearches.length > 0
           ? settings.popularSearches
@@ -146,6 +156,7 @@ export async function buildStoreFrontPayload(
       noticeEnabled: settings.noticeEnabled !== false,
       noticeTextEn: settings.noticeTextEn || '',
       noticeTextHi: settings.noticeTextHi || '',
+      noticeTextMr: settings.noticeTextMr || '',
       showStaffButton: settings.showStaffButton !== false,
       staffButtonAction: settings.staffButtonAction || 'login',
       isDemoMode: env.ALLOW_DEMO_SEED,
@@ -169,14 +180,16 @@ export async function buildStoreFrontPayload(
         ? resolvePublicImageUrl(settings.visitPhotoFilename)
         : null,
       themeColor: settings.themeColor,
-      defaultLanguage: settings.defaultLanguage || 'en',
+      defaultLanguage: 'en',
       licenceHolderName: settings.licenceHolderName,
       licensedAddress: settings.licensedAddress,
       licensedAddressHi: settings.licensedAddressHi,
+      licensedAddressMr: settings.licensedAddressMr || '',
       phone: settings.phone,
       whatsappNumber: settings.whatsappNumber || '',
       landmark: settings.landmark || '',
       landmarkHi: settings.landmarkHi || '',
+      landmarkMr: settings.landmarkMr || '',
       cityDistrict: settings.cityDistrict || '',
       statePin: settings.statePin || '',
       weeklySchedule: settings.weeklySchedule || {
@@ -191,6 +204,7 @@ export async function buildStoreFrontPayload(
       email: settings.email || null,
       openingHours: settings.openingHours,
       openingHoursHi: settings.openingHoursHi,
+      openingHoursMr: settings.openingHoursMr || '',
       openTime24: settings.openTime24 || '09:00',
       closeTime24: settings.closeTime24 || '21:00',
       weeklyHolidays: settings.weeklyHolidays || '',
@@ -201,10 +215,15 @@ export async function buildStoreFrontPayload(
       beforeVisitHi:
         settings.beforeVisitHi ||
         'कृपया प्रिस्क्रिप्शन दवाओं के लिए वैध प्रिस्क्रिप्शन साथ लाएँ। दवाओं की कीमत और उपलब्धता बदल सकती है। आने से पहले स्टॉक की पुष्टि के लिए स्टोर से संपर्क करें।',
+      beforeVisitMr:
+        settings.beforeVisitMr ||
+        'कृपया प्रिस्क्रिप्शन औषधांसाठी वैध प्रिस्क्रिप्शन सोबत आणा. औषधांच्या किमती आणि उपलब्धता बदलू शकतात. स्टोअरला भेट देण्यापूर्वी सध्याचा साठा तपासण्यासाठी संपर्क साधा.',
       beforeVisitSubEn:
         settings.beforeVisitSubEn || 'Medicines are supplied directly at the pharmacy.',
       beforeVisitSubHi:
         settings.beforeVisitSubHi || 'दवाइयाँ सीधे फार्मेसी काउंटर पर दी जाती हैं।',
+      beforeVisitSubMr:
+        settings.beforeVisitSubMr || 'औषधे थेट फार्मसी काउंटरवर दिली जातात.',
       mapUrl: settings.mapUrl || null,
     },
     licences: licences.map((l) => ({
@@ -223,6 +242,7 @@ export async function buildStoreFrontPayload(
         id: p._id.toString(),
         name: p.name,
         nameHi: (p as { nameHi?: string }).nameHi || '',
+        nameMr: (p as { nameMr?: string }).nameMr || '',
         registrationNumber: p.registrationNumber,
         registrationCouncil: p.registrationCouncil || '',
         qualification: p.qualification,
@@ -239,8 +259,10 @@ export async function buildStoreFrontPayload(
       id: f._id.toString(),
       questionEn: f.questionEn,
       questionHi: f.questionHi,
+      questionMr: (f as { questionMr?: string }).questionMr || '',
       answerEn: f.answerEn,
       answerHi: f.answerHi,
+      answerMr: (f as { answerMr?: string }).answerMr || '',
     })),
     categories: mappedCategories,
     uncategorizedCount,
@@ -255,6 +277,8 @@ export async function ensureStoreSettings(): Promise<IStoreSettings> {
       $setOnInsert: {
         singletonKey: 'STORE_SINGLETON',
         isPublished: false,
+        enableHindi: false,
+        enableMarathi: false,
         activeInventoryVersion: 1,
       },
     },

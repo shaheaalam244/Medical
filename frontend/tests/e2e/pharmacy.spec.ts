@@ -168,7 +168,7 @@ test.describe('Neem Medical Store — Complete Public & Admin Verification', () 
     // Verify NO duplicate language switcher exists
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
-    await expect(page.getByRole('button', { name: 'Switch language' }).locator('visible=true')).toHaveCount(1);
+    await expect(page.getByRole('combobox', { name: 'Language / भाषा' }).locator('visible=true')).toHaveCount(1);
 
     // Verify Call Store tel: button in desktop navbar (no Staff demo in public navbar)
     await expect(page.locator('header a', { hasText: 'Staff demo' })).toHaveCount(0);

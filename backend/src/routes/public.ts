@@ -79,6 +79,7 @@ publicRouter.get('/categories', async (_req, res) => {
       id: c._id.toString(),
       name: c.name,
       nameHindi: c.nameHindi,
+      nameMarathi: (c as { nameMarathi?: string }).nameMarathi || '',
       slug: c.slug,
       image: c.image,
       backgroundColor: c.backgroundColor,
@@ -95,8 +96,10 @@ publicRouter.get('/faqs', async (_req, res) => {
       id: f._id.toString(),
       questionEn: f.questionEn,
       questionHi: f.questionHi,
+      questionMr: (f as { questionMr?: string }).questionMr || '',
       answerEn: f.answerEn,
       answerHi: f.answerHi,
+      answerMr: (f as { answerMr?: string }).answerMr || '',
     })),
   });
 });
@@ -302,7 +305,7 @@ publicRouter.get('/medicines/pdf', exportLimiter, async (req, res) => {
   }
 
   const scope = req.query.scope === 'filtered' ? 'filtered' : 'all';
-  const lang = req.query.lang === 'hi' ? 'hi' : 'en';
+  const lang = req.query.lang === 'mr' ? 'mr' : req.query.lang === 'hi' ? 'hi' : 'en';
   const q = scope === 'filtered' && typeof req.query.q === 'string' ? req.query.q.slice(0, 120) : '';
   const stockParam =
     scope === 'filtered' && typeof req.query.stock === 'string' ? req.query.stock : 'all';
@@ -358,7 +361,7 @@ publicRouter.get('/medicines/pdf', exportLimiter, async (req, res) => {
   if (fsSync.existsSync(hindiFont)) {
     doc.registerFont('Hindi', hindiFont);
   }
-  if (lang === 'hi' && fsSync.existsSync(hindiFont)) {
+  if ((lang === 'hi' || lang === 'mr') && fsSync.existsSync(hindiFont)) {
     doc.font('Hindi');
   }
 
@@ -371,11 +374,18 @@ publicRouter.get('/medicines/pdf', exportLimiter, async (req, res) => {
     res.status(200).send(pdfBuffer);
   });
 
-  const storeTitle = lang === 'hi' && settings.storeNameHi ? settings.storeNameHi : settings.storeName;
+  const storeTitle =
+    lang === 'mr' && settings.storeNameMr
+      ? settings.storeNameMr
+      : lang === 'hi' && settings.storeNameHi
+        ? settings.storeNameHi
+        : settings.storeName;
   const storeAddr =
-    lang === 'hi' && settings.licensedAddressHi
-      ? settings.licensedAddressHi
-      : settings.licensedAddress;
+    lang === 'mr' && settings.licensedAddressMr
+      ? settings.licensedAddressMr
+      : lang === 'hi' && settings.licensedAddressHi
+        ? settings.licensedAddressHi
+        : settings.licensedAddress;
   const updatedStr = settings.lastReviewedAt
     ? formatIstDateTime(settings.lastReviewedAt)
     : 'Not yet published';

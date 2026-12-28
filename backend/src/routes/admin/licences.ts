@@ -17,7 +17,7 @@ import {
 } from '../../services/uploads.js';
 import { getRequestId, sendError, sendSuccess } from '../../utils/response.js';
 import { zCleanMultiline, zCleanString } from '../../utils/normalize.js';
-import { syncBilingualField, TranslationMetaMap } from '../../services/translation.js';
+import { syncBilingualField, syncMarathiField, TranslationMetaMap } from '../../services/translation.js';
 
 export const adminLicencesRouter = Router();
 adminLicencesRouter.use(requireAdminAuth);
@@ -687,6 +687,7 @@ function serializePharmacist(p: {
     id: p._id.toString(),
     name: p.name,
     nameHi: (p as { nameHi?: string }).nameHi || '',
+    nameMr: (p as { nameMr?: string }).nameMr || '',
     registrationNumber: p.registrationNumber,
     registrationCouncil: p.registrationCouncil || '',
     qualification: p.qualification,
@@ -790,15 +791,22 @@ adminLicencesRouter.post('/pharmacists', async (req: AuthenticatedRequest, res) 
   }
 
   const computedDuty = d.dutySchedule ? summarizeDutySchedule(d.dutySchedule) : d.dutyHours.trim();
-  const syncedName = await syncBilingualField({
-    sourceText: d.name.trim(),
-    mode: 'transliterate',
-  });
+  const [syncedName, syncedNameMr] = await Promise.all([
+    syncBilingualField({
+      sourceText: d.name.trim(),
+      mode: 'transliterate',
+    }),
+    syncMarathiField({
+      sourceText: d.name.trim(),
+      mode: 'transliterate',
+    }),
+  ]);
 
   const pharmacist = await Pharmacist.create({
     name: d.name.trim(),
     nameHi: syncedName.hindi,
-    translations: { name: syncedName.meta },
+    nameMr: syncedNameMr.marathi,
+    translations: { name: syncedName.meta, nameMr: syncedNameMr.meta },
     registrationNumber: normalizedReg,
     registrationCouncil: normalizedCouncil,
     qualification: d.qualification.trim(),
@@ -888,16 +896,25 @@ adminLicencesRouter.put('/pharmacists/:id', async (req: AuthenticatedRequest, re
   const computedDuty = d.dutySchedule ? summarizeDutySchedule(d.dutySchedule) : d.dutyHours.trim();
 
   const existingTrans = (existing.translations as TranslationMetaMap | undefined) || {};
-  const syncedName = await syncBilingualField({
-    sourceText: d.name.trim(),
-    currentHindi: existing.nameHi,
-    meta: existingTrans.name,
-    mode: 'transliterate',
-  });
+  const [syncedName, syncedNameMr] = await Promise.all([
+    syncBilingualField({
+      sourceText: d.name.trim(),
+      currentHindi: existing.nameHi,
+      meta: existingTrans.name,
+      mode: 'transliterate',
+    }),
+    syncMarathiField({
+      sourceText: d.name.trim(),
+      currentMarathi: existing.nameMr,
+      meta: existingTrans.nameMr,
+      mode: 'transliterate',
+    }),
+  ]);
 
   existing.name = d.name.trim();
   existing.nameHi = syncedName.hindi;
-  existing.translations = { ...existingTrans, name: syncedName.meta };
+  existing.nameMr = syncedNameMr.marathi;
+  existing.translations = { ...existingTrans, name: syncedName.meta, nameMr: syncedNameMr.meta };
   existing.registrationNumber = normalizedReg;
   existing.registrationCouncil = normalizedCouncil;
   existing.qualification = d.qualification.trim();

@@ -5,7 +5,7 @@ import { FAQ } from '../../models/FAQ.js';
 import { recordAuditEvent } from '../../services/audit.js';
 import { getRequestId, sendError, sendSuccess } from '../../utils/response.js';
 import { zCleanString } from '../../utils/normalize.js';
-import { syncBilingualField, TranslationMetaMap } from '../../services/translation.js';
+import { syncBilingualField, syncMarathiField, TranslationMetaMap } from '../../services/translation.js';
 
 export const adminFaqsRouter = Router();
 adminFaqsRouter.use(requireAdminAuth);
@@ -13,8 +13,10 @@ adminFaqsRouter.use(requireAdminAuth);
 const FaqSchema = z.object({
   questionEn: zCleanString({ min: 3, max: 300, message: 'English question is required' }),
   questionHi: zCleanString({ max: 300 }).default(''),
+  questionMr: zCleanString({ max: 300 }).default(''),
   answerEn: zCleanString({ min: 3, max: 1200, message: 'English answer is required' }),
   answerHi: zCleanString({ max: 1200 }).default(''),
+  answerMr: zCleanString({ max: 1200 }).default(''),
   sortOrder: z.coerce.number().int().min(0).max(1000).default(0),
   isActive: z.boolean().default(true),
 });
@@ -26,8 +28,10 @@ adminFaqsRouter.get('/faqs', async (_req, res) => {
       id: f._id.toString(),
       questionEn: f.questionEn,
       questionHi: f.questionHi,
+      questionMr: (f as { questionMr?: string }).questionMr || '',
       answerEn: f.answerEn,
       answerHi: f.answerHi,
+      answerMr: (f as { answerMr?: string }).answerMr || '',
       sortOrder: f.sortOrder,
       isActive: f.isActive,
       updatedBy: f.updatedBy,
@@ -41,7 +45,7 @@ adminFaqsRouter.post('/faqs', async (req: AuthenticatedRequest, res) => {
   if (!parsed.success) {
     return sendError(res, 400, 'VALIDATION_ERROR', 'Invalid FAQ input');
   }
-  const [qSync, aSync] = await Promise.all([
+  const [qSync, aSync, qSyncMr, aSyncMr] = await Promise.all([
     syncBilingualField({
       sourceText: parsed.data.questionEn,
       incomingHindi: parsed.data.questionHi || undefined,
@@ -52,12 +56,29 @@ adminFaqsRouter.post('/faqs', async (req: AuthenticatedRequest, res) => {
       incomingHindi: parsed.data.answerHi || undefined,
       mode: 'translate',
     }),
+    syncMarathiField({
+      sourceText: parsed.data.questionEn,
+      incomingMarathi: parsed.data.questionMr || undefined,
+      mode: 'translate',
+    }),
+    syncMarathiField({
+      sourceText: parsed.data.answerEn,
+      incomingMarathi: parsed.data.answerMr || undefined,
+      mode: 'translate',
+    }),
   ]);
   const faq = await FAQ.create({
     ...parsed.data,
     questionHi: qSync.hindi,
+    questionMr: qSyncMr.marathi,
     answerHi: aSync.hindi,
-    translations: { question: qSync.meta, answer: aSync.meta },
+    answerMr: aSyncMr.marathi,
+    translations: {
+      question: qSync.meta,
+      answer: aSync.meta,
+      questionMr: qSyncMr.meta,
+      answerMr: aSyncMr.meta,
+    },
     updatedBy: req.auth!.username,
   });
   await recordAuditEvent({
@@ -79,7 +100,7 @@ adminFaqsRouter.put('/faqs/:id', async (req: AuthenticatedRequest, res) => {
   const existing = await FAQ.findById(req.params.id);
   if (!existing) return sendError(res, 404, 'NOT_FOUND', 'FAQ not found');
   const existingTrans = (existing.translations as TranslationMetaMap | undefined) || {};
-  const [qSync, aSync] = await Promise.all([
+  const [qSync, aSync, qSyncMr, aSyncMr] = await Promise.all([
     syncBilingualField({
       sourceText: parsed.data.questionEn,
       currentHindi: existing.questionHi,
@@ -94,11 +115,33 @@ adminFaqsRouter.put('/faqs/:id', async (req: AuthenticatedRequest, res) => {
       meta: existingTrans.answer,
       mode: 'translate',
     }),
+    syncMarathiField({
+      sourceText: parsed.data.questionEn,
+      currentMarathi: existing.questionMr,
+      incomingMarathi: parsed.data.questionMr,
+      meta: existingTrans.questionMr,
+      mode: 'translate',
+    }),
+    syncMarathiField({
+      sourceText: parsed.data.answerEn,
+      currentMarathi: existing.answerMr,
+      incomingMarathi: parsed.data.answerMr,
+      meta: existingTrans.answerMr,
+      mode: 'translate',
+    }),
   ]);
   Object.assign(existing, parsed.data, {
     questionHi: qSync.hindi,
+    questionMr: qSyncMr.marathi,
     answerHi: aSync.hindi,
-    translations: { ...existingTrans, question: qSync.meta, answer: aSync.meta },
+    answerMr: aSyncMr.marathi,
+    translations: {
+      ...existingTrans,
+      question: qSync.meta,
+      answer: aSync.meta,
+      questionMr: qSyncMr.meta,
+      answerMr: aSyncMr.meta,
+    },
     updatedBy: req.auth!.username,
   });
   const faq = await existing.save();

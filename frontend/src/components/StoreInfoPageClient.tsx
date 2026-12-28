@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { pickLocalized } from '@/lib/i18n';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -41,7 +42,7 @@ const WEEKDAYS = [
 
 function splitDutySchedule(
   raw: string | undefined,
-  lang: 'en' | 'hi'
+  lang: 'en' | 'hi' | 'mr'
 ): { days: string; time: string } {
   if (!raw || !raw.trim()) return { days: '', time: '' };
   const normalized = raw.trim();
@@ -97,16 +98,15 @@ export function StoreInfoPageClient({ initialStore }: { initialStore: PublicStor
         const licences = initialStore.licences || [];
         const pharmacists = initialStore.pharmacists || [];
 
-        const displayStoreName =
-          lang === 'hi' && store.storeNameHi ? store.storeNameHi : store.storeName;
-        const displayAddress =
-          lang === 'hi' && store.licensedAddressHi
-            ? store.licensedAddressHi
-            : store.licensedAddress;
-        const displayHours =
-          lang === 'hi' && store.openingHoursHi ? store.openingHoursHi : store.openingHours;
-        const displayLandmark =
-          lang === 'hi' && store.landmarkHi ? store.landmarkHi : store.landmark;
+        const displayStoreName = pickLocalized(lang, store.storeName, store.storeNameHi, store.storeNameMr);
+        const displayAddress = pickLocalized(
+          lang,
+          store.licensedAddress,
+          store.licensedAddressHi,
+          store.licensedAddressMr
+        );
+        const displayHours = pickLocalized(lang, store.openingHours, store.openingHoursHi, store.openingHoursMr);
+        const displayLandmark = pickLocalized(lang, store.landmark, store.landmarkHi, store.landmarkMr);
 
         const mapsHref = resolveGoogleMapsUrl(store);
         const phoneOk = hasValidPhone(store.phone);
@@ -366,7 +366,7 @@ export function StoreInfoPageClient({ initialStore }: { initialStore: PublicStor
                   }
                 >
                   {pharmacists.map((ph) => {
-                    const displayName = lang === 'hi' && ph.nameHi ? ph.nameHi : ph.name;
+                    const displayName = pickLocalized(lang, ph.name, ph.nameHi, ph.nameMr);
                     const { days, time } = splitDutySchedule(ph.dutyHours, lang);
                     const initials = ph.name
                       .split(/\s+/)

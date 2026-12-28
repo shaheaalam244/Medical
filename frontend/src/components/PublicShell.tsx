@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ShieldCheck, AlertTriangle, RefreshCw } from 'lucide-react';
+import { publicLanguages } from './PublicNavbar';
 import { COPY, Lang } from '@/lib/i18n';
 import { PublicStorePayload } from '@/types/api';
 import { MobileBottomBar, PublicNavbar } from './PublicNavbar';
@@ -11,29 +12,39 @@ import { PublicFooter } from './PublicFooter';
 
 interface PublicShellProps {
   initialStore: PublicStorePayload;
-  children: (ctx: { lang: Lang; t: (typeof COPY)['en'] | (typeof COPY)['hi'] }) => React.ReactNode;
+  children: (ctx: { lang: Lang; t: (typeof COPY)[Lang] }) => React.ReactNode;
 }
 
 export function PublicShell({ initialStore, children }: PublicShellProps) {
   const router = useRouter();
-  const defaultLang: Lang = initialStore.store?.defaultLanguage === 'hi' ? 'hi' : 'en';
+  const defaultLang: Lang = 'en';
   const [lang, setLang] = useState<Lang>(defaultLang);
 
   useEffect(() => {
-    queueMicrotask(() => {
-      const saved = window.localStorage.getItem('sp_lang');
-      if (saved === 'hi' || saved === 'en') {
-        setLang(saved);
-      } else {
-        setLang(defaultLang);
-      }
-    });
-  }, [defaultLang]);
+    const allowed = publicLanguages(initialStore.store);
+    const sync = () => {
+      try {
+        const saved = window.localStorage.getItem('sp_lang');
+        const next = allowed.find(value => value === saved) ?? 'en';
+        if (saved && saved !== next) window.localStorage.removeItem('sp_lang');
+        setLang(next);
+      } catch { setLang('en'); }
+    };
+    queueMicrotask(sync);
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, [initialStore.store]);
 
-  const toggleLang = () => {
-    const next: Lang = lang === 'en' ? 'hi' : 'en';
+  useEffect(() => {
+    const prev = document.documentElement.lang;
+    document.documentElement.lang = lang;
+    return () => { document.documentElement.lang = prev; };
+  }, [lang]);
+
+  const toggleLang = (next: Lang) => {
+    if (!publicLanguages(initialStore.store).includes(next)) return;
     setLang(next);
-    window.localStorage.setItem('sp_lang', next);
+    try { window.localStorage.setItem('sp_lang', next); } catch { /* ephemeral preference */ }
   };
 
   const t = COPY[lang];

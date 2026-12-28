@@ -33,6 +33,7 @@ interface IEmploymentHistoryEntry {
 export interface IPharmacist extends Document {
   name: string;
   nameHi: string;
+  nameMr: string;
   translations?: Record<string, unknown>;
   registrationNumber: string;
   registrationCouncil: string;
@@ -94,6 +95,7 @@ const PharmacistSchema = new Schema<IPharmacist>(
   {
     name: { type: String, required: true, trim: true },
     nameHi: { type: String, default: '', trim: true },
+    nameMr: { type: String, default: '', trim: true },
     translations: { type: Schema.Types.Mixed, default: {} },
     registrationNumber: { type: String, required: true, trim: true },
     registrationCouncil: { type: String, default: '', trim: true },

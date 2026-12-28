@@ -27,7 +27,8 @@ import {
 } from 'lucide-react';
 import { apiFetch, formatInrCompact, formatPublicPrice } from '@/lib/api';
 import { computeIstOpenStatus } from '@/lib/hours';
-import { COPY, Lang } from '@/lib/i18n';
+import { publicLanguages, PublicLanguageSelect } from './PublicNavbar';
+import { COPY, Lang, pickLocalized } from '@/lib/i18n';
 import { useFavourites } from '@/lib/favourites';
 import { PublicCategory, PublicFAQ, PublicMedicineItem, PublicStorePayload } from '@/types/api';
 import {
@@ -57,7 +58,7 @@ function formatDateOnlyIst(iso: string | null | undefined): string {
 }
 
 export function PublicHome({ initialStore }: { initialStore: PublicStorePayload }) {
-  const defaultLang: Lang = initialStore.store?.defaultLanguage === 'hi' ? 'hi' : 'en';
+  const defaultLang: Lang = 'en';
   const [lang, setLang] = useState<Lang>(defaultLang);
   const [publicUrlDisplay, setPublicUrlDisplay] = useState('https://store.example');
   useEffect(() => {
@@ -91,20 +92,30 @@ export function PublicHome({ initialStore }: { initialStore: PublicStorePayload 
   const suggestAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    queueMicrotask(() => {
-      const saved = window.localStorage.getItem('sp_lang');
-      if (saved === 'hi' || saved === 'en') {
-        setLang(saved);
-      } else {
-        setLang(defaultLang);
-      }
-    });
-  }, [defaultLang]);
+    const allowed = publicLanguages(initialStore.store);
+    const sync = () => {
+      try {
+        const saved = window.localStorage.getItem('sp_lang');
+        const next = allowed.find(value => value === saved) ?? 'en';
+        if (saved && saved !== next) window.localStorage.removeItem('sp_lang');
+        setLang(next);
+      } catch { setLang('en'); }
+    };
+    queueMicrotask(sync);
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, [initialStore.store]);
 
-  const toggleLang = () => {
-    const next: Lang = lang === 'en' ? 'hi' : 'en';
+  useEffect(() => {
+    const prev = document.documentElement.lang;
+    document.documentElement.lang = lang;
+    return () => { document.documentElement.lang = prev; };
+  }, [lang]);
+
+  const toggleLang = (next: Lang) => {
+    if (!publicLanguages(initialStore.store).includes(next)) return;
     setLang(next);
-    window.localStorage.setItem('sp_lang', next);
+    try { window.localStorage.setItem('sp_lang', next); } catch { /* ephemeral preference */ }
   };
 
   // Debounced autocomplete (up to 6 suggestions)
@@ -250,36 +261,44 @@ export function PublicHome({ initialStore }: { initialStore: PublicStorePayload 
   const selectedCategoryObj = categories.find((c) => c.slug === selectedCategory) || null;
   const review = initialStore.review;
 
-  const displayStoreName = lang === 'hi' && store.storeNameHi ? store.storeNameHi : store.storeName;
-  const displayAddress =
-    lang === 'hi' && store.licensedAddressHi ? store.licensedAddressHi : store.licensedAddress;
-  const displayHours =
-    lang === 'hi' && store.openingHoursHi ? store.openingHoursHi : store.openingHours;
+  const displayStoreName = pickLocalized(lang, store.storeName, store.storeNameHi, store.storeNameMr);
+  const displayAddress = pickLocalized(
+    lang,
+    store.licensedAddress,
+    store.licensedAddressHi,
+    store.licensedAddressMr
+  );
+  const displayHours = pickLocalized(lang, store.openingHours, store.openingHoursHi, store.openingHoursMr);
 
   const heroImgSrc = store.heroPhotoUrl || '/images/home/medicine-hero.webp';
   const visitImgSrc = store.visitPhotoUrl || '/images/pharmacy/visit-pharmacy.webp';
   const heroLine1 =
-    lang === 'hi'
-      ? store.heroLine1Hi || t.heroLine1
-      : store.heroLine1En || t.heroLine1;
+    pickLocalized(lang, store.heroLine1En, store.heroLine1Hi, store.heroLine1Mr) || t.heroLine1;
   const heroLine2 =
-    lang === 'hi'
-      ? store.heroLine2Hi || t.heroLine2
-      : store.heroLine2En || t.heroLine2;
+    pickLocalized(lang, store.heroLine2En, store.heroLine2Hi, store.heroLine2Mr) || t.heroLine2;
   const searchPlaceholder =
-    lang === 'hi'
-      ? store.searchPlaceholderHi || t.searchPlaceholder
-      : store.searchPlaceholderEn || t.searchPlaceholder;
+    pickLocalized(
+      lang,
+      store.searchPlaceholderEn,
+      store.searchPlaceholderHi,
+      store.searchPlaceholderMr
+    ) || t.searchPlaceholder;
   const popularSearchTerms =
     store.popularSearches && store.popularSearches.length > 0
       ? store.popularSearches
       : ['Dolo 650', 'Vitamin C', 'ORS'];
   const lastStockDate = review?.lastInventoryUpdatedAt || review?.lastReviewedAt;
   const noticeText = (() => {
-    const custom = lang === 'hi' ? store.noticeTextHi : store.noticeTextEn;
+    const custom =
+      lang === 'mr'
+        ? store.noticeTextMr
+        : lang === 'hi'
+          ? store.noticeTextHi
+          : store.noticeTextEn;
     if (custom && custom.trim()) return custom.trim();
     if (!lastStockDate) return '';
     const updatedDate = formatDateOnlyIst(lastStockDate);
+    if (lang === 'mr') return `साठा अद्ययावत: ${updatedDate} · ${t.prodNoticeSuffix}`;
     return lang === 'hi'
       ? `स्टॉक अपडेट: ${updatedDate} · कृपया स्टोर पर उपलब्धता की पुष्टि करें।`
       : `Stock updated ${updatedDate} · ${t.prodNoticeSuffix}`;
@@ -507,7 +526,7 @@ export function PublicHome({ initialStore }: { initialStore: PublicStorePayload 
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-[18px]">
               {visibleCategories.map((cat) => {
-                const label = lang === 'hi' && cat.nameHindi ? cat.nameHindi : cat.name;
+                const label = pickLocalized(lang, cat.name, cat.nameHindi, cat.nameMarathi);
                 const isSelected = selectedCategory === cat.slug;
                 return (
                   <button
@@ -587,9 +606,12 @@ export function PublicHome({ initialStore }: { initialStore: PublicStorePayload 
                   <span>
                     {t.categoryLabel}:{' '}
                     <b>
-                      {lang === 'hi' && selectedCategoryObj.nameHindi
-                        ? selectedCategoryObj.nameHindi
-                        : selectedCategoryObj.name}
+                      {pickLocalized(
+                        lang,
+                        selectedCategoryObj.name,
+                        selectedCategoryObj.nameHindi,
+                        selectedCategoryObj.nameMarathi
+                      )}
                     </b>
                   </span>
                 )}
@@ -732,7 +754,7 @@ export function PublicHome({ initialStore }: { initialStore: PublicStorePayload 
                         onClick={() => setSelectedMedicine(item)}
                         className="mt-3 w-full h-[38px] rounded-xl border border-[#007D69]/30 bg-[#F1F8F6] hover:bg-[#007D69] text-[#007D69] hover:text-white text-xs font-bold transition-colors"
                       >
-                        {lang === 'hi' ? 'विवरण देखें' : 'View Details'}
+                        {t.viewDetailsAction}
                       </button>
                     </div>
                   </article>
@@ -936,8 +958,8 @@ export function PublicHome({ initialStore }: { initialStore: PublicStorePayload 
             <div className="divide-y divide-[#DCE6E1] border-y border-[#DCE6E1]">
               {faqs.map((faq, idx) => {
                 const isOpen = openFaqIdx === idx;
-                const qText = lang === 'hi' && faq.questionHi ? faq.questionHi : faq.questionEn;
-                const aText = lang === 'hi' && faq.answerHi ? faq.answerHi : faq.answerEn;
+                const qText = pickLocalized(lang, faq.questionEn, faq.questionHi, faq.questionMr);
+                const aText = pickLocalized(lang, faq.answerEn, faq.answerHi, faq.answerMr);
                 return (
                   <div key={faq.id} className="py-3.5">
                     <button
@@ -1129,13 +1151,7 @@ export function PublicHome({ initialStore }: { initialStore: PublicStorePayload 
                 {t.helpModalTitle}
               </h2>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={toggleLang}
-                  className="px-3 py-1.5 rounded-lg border border-[#DFE7E4] text-xs font-semibold text-[#007555]"
-                >
-                  {t.langButton}
-                </button>
+                <PublicLanguageSelect store={store} lang={lang} onToggleLang={toggleLang} />
                 <button
                   type="button"
                   onClick={() => setHelpModalOpen(false)}
@@ -1159,10 +1175,10 @@ export function PublicHome({ initialStore }: { initialStore: PublicStorePayload 
               {faqs.slice(0, 3).map((faq) => (
                 <div key={faq.id} className="border-b border-[#E8EEEB] pb-2.5">
                   <p className="font-semibold text-[#142F2C]">
-                    {lang === 'hi' && faq.questionHi ? faq.questionHi : faq.questionEn}
+                    {pickLocalized(lang, faq.questionEn, faq.questionHi, faq.questionMr)}
                   </p>
                   <p className="text-xs mt-1">
-                    {lang === 'hi' && faq.answerHi ? faq.answerHi : faq.answerEn}
+                    {pickLocalized(lang, faq.answerEn, faq.answerHi, faq.answerMr)}
                   </p>
                 </div>
               ))}

@@ -16,6 +16,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { apiFetch, formatInrCompact, formatPublicPrice } from '@/lib/api';
+import { pickLocalized } from '@/lib/i18n';
 import { useFavourites } from '@/lib/favourites';
 import { InitialMedicinesPayload } from '@/lib/ssr';
 import { PublicMedicineItem, PublicStorePayload } from '@/types/api';
@@ -226,7 +227,7 @@ export function MedicinesDirectory({
             .filter((c) => (c.productCount ?? 0) > 0 || c.slug === categoryFilter)
             .map((c) => ({
               value: c.slug,
-              label: lang === 'hi' && c.nameHindi ? c.nameHindi : c.name,
+              label: pickLocalized(lang, c.name, c.nameHindi, c.nameMarathi),
               count: typeof c.productCount === 'number' ? c.productCount : undefined,
             })),
           ...(uncategorizedCount > 0 || categoryFilter === '__uncategorized__'

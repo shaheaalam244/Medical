@@ -33,6 +33,25 @@ const PHRASE_DICTIONARY: Record<string, string> = {
     'कृपया प्रिस्क्रिप्शन दवाओं के लिए वैध पर्चा साथ लाएं। दवा की कीमतें और उपलब्धता बदल सकती हैं। स्टोर आने से पहले वर्तमान स्टॉक की पुष्टि के लिए संपर्क करें।',
 };
 
+const MARATHI_PHRASE_DICTIONARY: Record<string, string> = {
+  'find medicines': 'तुमच्या जवळ',
+  'near you.': 'औषधे शोधा.',
+  'medicine name or salt': 'औषधाचे नाव किंवा सॉल्ट लिहा',
+  'vitamins & supplements': 'व्हिटॅमिन्स आणि सप्लिमेंट्स',
+  'diabetes care': 'मधुमेह काळजी',
+  'baby care': 'बाळाची काळजी',
+  'first aid': 'प्रथमोपचार',
+  'personal care': 'वैयक्तिक काळजी',
+  'pain relief': 'वेदनाशामक',
+  'daily, 9 am – 9 pm': 'दररोज, सकाळी 9:00 – रात्री 9:00',
+  'daily, 9 am - 9 pm': 'दररोज, सकाळी 9:00 – रात्री 9:00',
+  'open 24 hours': '24 तास सुरू',
+  '24 hours': '24 तास',
+  'closed': 'बंद',
+  'please bring a valid prescription for prescription medicines. medicine prices and availability may change. contact the store before visiting to confirm current stock.':
+    'कृपया प्रिस्क्रिप्शन औषधांसाठी वैध प्रिस्क्रिप्शन सोबत आणा. औषधांच्या किमती आणि उपलब्धता बदलू शकतात. स्टोअरला भेट देण्यापूर्वी सध्याचा साठा तपासण्यासाठी संपर्क साधा.',
+};
+
 const WORD_TRANSLIT_MAP: Record<string, string> = {
   medical: 'मेडिकल',
   store: 'स्टोर',
@@ -220,11 +239,30 @@ function transliterateProperText(input: string): string {
     .join('');
 }
 
-function translateOpeningHours(input: string): string {
+function translateOpeningHours(input: string, targetLang: 'hi' | 'mr' = 'hi'): string {
   const trimmed = input.trim();
   if (!trimmed) return '';
-  const dictHit = PHRASE_DICTIONARY[trimmed.toLowerCase()];
+  const dictHit =
+    targetLang === 'mr'
+      ? MARATHI_PHRASE_DICTIONARY[trimmed.toLowerCase()]
+      : PHRASE_DICTIONARY[trimmed.toLowerCase()];
   if (dictHit) return dictHit;
+
+  if (targetLang === 'mr') {
+    return trimmed
+      .replace(/\bDaily\b/gi, 'दररोज')
+      .replace(/\bMon(?:day)?\b/gi, 'सोमवार')
+      .replace(/\bTue(?:sday)?\b/gi, 'मंगळवार')
+      .replace(/\bWed(?:nesday)?\b/gi, 'बुधवार')
+      .replace(/\bThu(?:rsday)?\b/gi, 'गुरुवार')
+      .replace(/\bFri(?:day)?\b/gi, 'शुक्रवार')
+      .replace(/\bSat(?:urday)?\b/gi, 'शनिवार')
+      .replace(/\bSun(?:day)?\b/gi, 'रविवार')
+      .replace(/\bOpen 24 Hours\b/gi, '24 तास सुरू')
+      .replace(/\bClosed\b/gi, 'बंद')
+      .replace(/(\d{1,2}(?::\d{2})?)\s*AM\b/gi, 'सकाळी $1')
+      .replace(/(\d{1,2}(?::\d{2})?)\s*PM\b/gi, 'रात्री $1');
+  }
 
   const res = trimmed
     .replace(/\bDaily\b/gi, 'प्रतिदिन')
@@ -260,7 +298,8 @@ function restoreTokens(text: string, tokens: string[]): string {
 }
 
 async function callExternalProvider(
-  text: string
+  text: string,
+  targetLang: 'hi' | 'mr' = 'hi'
 ): Promise<{ text: string; provider: string } | null> {
   if (!env.TRANSLATION_ENABLED || env.TRANSLATION_PROVIDER === 'none') return null;
 
@@ -283,7 +322,7 @@ async function callExternalProvider(
           body: JSON.stringify({
             q: text,
             source: 'en',
-            target: 'hi',
+            target: targetLang,
             format: 'text',
             ...(env.TRANSLATION_API_KEY ? { api_key: env.TRANSLATION_API_KEY } : {}),
           }),
@@ -301,7 +340,7 @@ async function callExternalProvider(
         const base = env.TRANSLATION_API_URL || 'https://api.mymemory.translated.net/get';
         const url = new URL(base);
         url.searchParams.set('q', text);
-        url.searchParams.set('langpair', 'en|hi');
+        url.searchParams.set('langpair', `en|${targetLang}`);
         if (env.TRANSLATION_API_KEY) url.searchParams.set('key', env.TRANSLATION_API_KEY);
         const res = await fetch(url.toString(), { signal: controller.signal });
         if (!res.ok) return null;
@@ -334,9 +373,10 @@ async function callExternalProvider(
   return (await attemptOnce()) || (await attemptOnce());
 }
 
-export async function translateEnglishToHindi(
+export async function translateEnglishToTarget(
   sourceText: string,
-  mode: TranslationMode = 'translate'
+  mode: TranslationMode = 'translate',
+  targetLang: 'hi' | 'mr' = 'hi'
 ): Promise<{ text: string; provider: string; ok: boolean }> {
   const trimmed = sourceText.trim();
   if (!trimmed) return { text: '', provider: 'none', ok: true };
@@ -346,7 +386,10 @@ export async function translateEnglishToHindi(
     return { text: trimmed, provider: 'native', ok: true };
   }
 
-  const dictHit = PHRASE_DICTIONARY[trimmed.toLowerCase()];
+  const dictHit =
+    targetLang === 'mr'
+      ? MARATHI_PHRASE_DICTIONARY[trimmed.toLowerCase()]
+      : PHRASE_DICTIONARY[trimmed.toLowerCase()];
   if (dictHit) {
     return { text: dictHit, provider: 'dictionary', ok: true };
   }
@@ -356,10 +399,10 @@ export async function translateEnglishToHindi(
   }
 
   if (mode === 'hours') {
-    return { text: translateOpeningHours(trimmed), provider: 'dictionary', ok: true };
+    return { text: translateOpeningHours(trimmed, targetLang), provider: 'dictionary', ok: true };
   }
 
-  const key = `${hashSourceText(trimmed)}:${mode}`;
+  const key = `${targetLang}:${hashSourceText(trimmed)}:${mode}`;
   const cached = cache.get(key);
   if (cached && Date.now() - cached.ts < 24 * 60 * 60 * 1000) {
     return { text: cached.text, provider: cached.provider, ok: true };
@@ -370,7 +413,7 @@ export async function translateEnglishToHindi(
 
   const job = (async () => {
     const { masked, tokens } = protectTokens(trimmed);
-    const ext = await callExternalProvider(masked);
+    const ext = await callExternalProvider(masked, targetLang);
     if (ext) {
       const restored = restoreTokens(ext.text, tokens);
       cache.set(key, { text: restored, provider: ext.provider, ts: Date.now() });
@@ -387,21 +430,36 @@ export async function translateEnglishToHindi(
   }
 }
 
-export async function syncBilingualField(opts: {
+export async function translateEnglishToHindi(
+  sourceText: string,
+  mode: TranslationMode = 'translate'
+): Promise<{ text: string; provider: string; ok: boolean }> {
+  return translateEnglishToTarget(sourceText, mode, 'hi');
+}
+
+export async function translateEnglishToMarathi(
+  sourceText: string,
+  mode: TranslationMode = 'translate'
+): Promise<{ text: string; provider: string; ok: boolean }> {
+  return translateEnglishToTarget(sourceText, mode, 'mr');
+}
+
+export async function syncLocalizedField(opts: {
   sourceText: string;
-  currentHindi?: string;
-  incomingHindi?: string;
+  currentTranslated?: string;
+  incomingTranslated?: string;
   meta?: ITranslationMeta;
   mode?: TranslationMode;
+  targetLang: 'hi' | 'mr';
   forceRegenerate?: boolean;
   resetOverride?: boolean;
-}): Promise<{ hindi: string; meta: ITranslationMeta }> {
+}): Promise<{ text: string; meta: ITranslationMeta }> {
   const source = (opts.sourceText || '').trim();
   const mode = opts.mode || 'translate';
 
   if (!source) {
     return {
-      hindi: '',
+      text: '',
       meta: {
         sourceHash: '',
         status: 'ready',
@@ -414,18 +472,18 @@ export async function syncBilingualField(opts: {
 
   const newHash = hashSourceText(source);
   const existingMeta = opts.meta;
-  const currentHi = (opts.currentHindi || '').trim();
-  const incomingHi = typeof opts.incomingHindi === 'string' ? opts.incomingHindi.trim() : undefined;
+  const currentVal = (opts.currentTranslated || '').trim();
+  const incomingVal =
+    typeof opts.incomingTranslated === 'string' ? opts.incomingTranslated.trim() : undefined;
 
-  // Explicit manual edit from Hindi Preview
   if (
-    incomingHi !== undefined &&
-    incomingHi !== currentHi &&
+    incomingVal !== undefined &&
+    incomingVal !== currentVal &&
     !opts.forceRegenerate &&
     !opts.resetOverride
   ) {
     return {
-      hindi: incomingHi,
+      text: incomingVal,
       meta: {
         sourceHash: newHash,
         status: 'ready',
@@ -436,26 +494,24 @@ export async function syncBilingualField(opts: {
     };
   }
 
-  // English unchanged and valid Hindi exists and not forcing regeneration
   if (
     !opts.forceRegenerate &&
     !opts.resetOverride &&
     existingMeta?.sourceHash === newHash &&
-    currentHi
+    currentVal
   ) {
-    return { hindi: currentHi, meta: existingMeta };
+    return { text: currentVal, meta: existingMeta };
   }
 
-  // English changed while manualOverride was active -> preserve manual Hindi, flag review_needed
   if (
     !opts.forceRegenerate &&
     !opts.resetOverride &&
     existingMeta?.manualOverride &&
-    currentHi &&
+    currentVal &&
     existingMeta.sourceHash !== newHash
   ) {
     return {
-      hindi: currentHi,
+      text: currentVal,
       meta: {
         ...existingMeta,
         status: 'review_needed',
@@ -463,11 +519,10 @@ export async function syncBilingualField(opts: {
     };
   }
 
-  // Automatic translation / transliteration
-  const result = await translateEnglishToHindi(source, mode);
+  const result = await translateEnglishToTarget(source, mode, opts.targetLang);
   if (result.ok && result.text) {
     return {
-      hindi: result.text,
+      text: result.text,
       meta: {
         sourceHash: newHash,
         status: 'ready',
@@ -479,7 +534,7 @@ export async function syncBilingualField(opts: {
   }
 
   return {
-    hindi: currentHi,
+    text: currentVal,
     meta: {
       sourceHash: newHash,
       status: 'unavailable',
@@ -488,4 +543,48 @@ export async function syncBilingualField(opts: {
       manualOverride: false,
     },
   };
+}
+
+export async function syncMarathiField(opts: {
+  sourceText: string;
+  currentMarathi?: string;
+  incomingMarathi?: string;
+  meta?: ITranslationMeta;
+  mode?: TranslationMode;
+  forceRegenerate?: boolean;
+  resetOverride?: boolean;
+}): Promise<{ marathi: string; meta: ITranslationMeta }> {
+  const synced = await syncLocalizedField({
+    sourceText: opts.sourceText,
+    currentTranslated: opts.currentMarathi,
+    incomingTranslated: opts.incomingMarathi,
+    meta: opts.meta,
+    mode: opts.mode,
+    targetLang: 'mr',
+    forceRegenerate: opts.forceRegenerate,
+    resetOverride: opts.resetOverride,
+  });
+  return { marathi: synced.text, meta: synced.meta };
+}
+
+export async function syncBilingualField(opts: {
+  sourceText: string;
+  currentHindi?: string;
+  incomingHindi?: string;
+  meta?: ITranslationMeta;
+  mode?: TranslationMode;
+  forceRegenerate?: boolean;
+  resetOverride?: boolean;
+}): Promise<{ hindi: string; meta: ITranslationMeta }> {
+  const synced = await syncLocalizedField({
+    sourceText: opts.sourceText,
+    currentTranslated: opts.currentHindi,
+    incomingTranslated: opts.incomingHindi,
+    meta: opts.meta,
+    mode: opts.mode,
+    targetLang: 'hi',
+    forceRegenerate: opts.forceRegenerate,
+    resetOverride: opts.resetOverride,
+  });
+  return { hindi: synced.text, meta: synced.meta };
 }

@@ -9,7 +9,7 @@ export function StockStatusBadge({
   t,
 }: {
   item: PublicMedicineItem;
-  t: (typeof COPY)['en'] | (typeof COPY)['hi'];
+  t: (typeof COPY)[keyof typeof COPY];
 }) {
   if (item.stockStatus === 'out_of_stock') {
     return (

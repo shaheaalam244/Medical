@@ -2,15 +2,17 @@
 
 import React, { useEffect, useState } from 'react';
 import { AdminShell } from '@/components/AdminShell';
-import { HindiPreviewField } from '@/components/admin/HindiPreviewField';
+import { HindiPreviewField, MarathiPreviewField } from '@/components/admin/HindiPreviewField';
 import { apiFetch } from '@/lib/api';
 
 interface FaqItem {
   id: string;
   questionEn: string;
   questionHi: string;
+  questionMr?: string;
   answerEn: string;
   answerHi: string;
+  answerMr?: string;
   sortOrder: number;
   isActive: boolean;
 }
@@ -21,8 +23,10 @@ export default function AdminFaqsPage() {
   const [form, setForm] = useState({
     questionEn: '',
     questionHi: '',
+    questionMr: '',
     answerEn: '',
     answerHi: '',
+    answerMr: '',
     sortOrder: 1,
     isActive: true,
   });
@@ -43,7 +47,7 @@ export default function AdminFaqsPage() {
     const res = await apiFetch('/admin/faqs', { method: 'POST', body: JSON.stringify(form) });
     if (res.ok) {
       setMsg('FAQ added.');
-      setForm({ questionEn: '', questionHi: '', answerEn: '', answerHi: '', sortOrder: faqs.length + 1, isActive: true });
+      setForm({ questionEn: '', questionHi: '', questionMr: '', answerEn: '', answerHi: '', answerMr: '', sortOrder: faqs.length + 1, isActive: true });
       loadFaqs();
     } else {
       setMsg(res.error?.message || 'Failed to add FAQ');
@@ -75,10 +79,12 @@ export default function AdminFaqsPage() {
             <div>
               <input required placeholder="Question (English) *" value={form.questionEn} onChange={(e) => setForm({ ...form, questionEn: e.target.value })} className="w-full min-h-[44px] px-3 rounded-xl border" />
               <HindiPreviewField englishValue={form.questionEn} hindiValue={form.questionHi} onChangeHindi={(v) => setForm({ ...form, questionHi: v })} />
+              <MarathiPreviewField englishValue={form.questionEn} marathiValue={form.questionMr} onChangeMarathi={(v) => setForm({ ...form, questionMr: v })} />
             </div>
             <div>
               <textarea required rows={2} placeholder="Answer (English) *" value={form.answerEn} onChange={(e) => setForm({ ...form, answerEn: e.target.value })} className="w-full p-3 rounded-xl border" />
               <HindiPreviewField englishValue={form.answerEn} hindiValue={form.answerHi} onChangeHindi={(v) => setForm({ ...form, answerHi: v })} multiline />
+              <MarathiPreviewField englishValue={form.answerEn} marathiValue={form.answerMr} onChangeMarathi={(v) => setForm({ ...form, answerMr: v })} multiline />
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -97,6 +103,7 @@ export default function AdminFaqsPage() {
                   #{f.sortOrder} {f.questionEn} {!f.isActive && <span className="text-xs px-2 py-0.5 rounded bg-gray-100">Disabled</span>}
                 </p>
                 {f.questionHi && <p className="text-xs text-gray-600">{f.questionHi}</p>}
+                {f.questionMr && <p className="text-xs text-gray-600">{f.questionMr}</p>}
                 <p className="text-xs text-gray-700">{f.answerEn}</p>
               </div>
               <div className="flex gap-2">

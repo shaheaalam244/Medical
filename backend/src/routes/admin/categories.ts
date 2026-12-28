@@ -7,7 +7,7 @@ import { recordAuditEvent } from '../../services/audit.js';
 import { resolvePublicImageUrl, savePublicImage } from '../../services/uploads.js';
 import { getRequestId, sendError, sendSuccess } from '../../utils/response.js';
 import { zCleanString } from '../../utils/normalize.js';
-import { syncBilingualField, TranslationMetaMap } from '../../services/translation.js';
+import { syncBilingualField, syncMarathiField, TranslationMetaMap } from '../../services/translation.js';
 
 export const adminCategoriesRouter = Router();
 adminCategoriesRouter.use(requireAdminAuth);
@@ -20,6 +20,7 @@ const uploadImage = multer({
 const CategorySchema = z.object({
   name: zCleanString({ min: 2, max: 120, message: 'Category name is required' }),
   nameHindi: zCleanString({ max: 120 }).default(''),
+  nameMarathi: zCleanString({ max: 120 }).default(''),
   slug: z
     .string()
     .trim()
@@ -53,6 +54,7 @@ adminCategoriesRouter.get('/categories', async (_req, res) => {
       id: c._id.toString(),
       name: c.name,
       nameHindi: c.nameHindi,
+      nameMarathi: (c as { nameMarathi?: string }).nameMarathi || '',
       slug: c.slug,
       image: c.image,
       backgroundColor: c.backgroundColor,
@@ -78,16 +80,24 @@ adminCategoriesRouter.post('/categories', async (req: AuthenticatedRequest, res)
     return sendError(res, 409, 'DUPLICATE_SLUG', `Category slug "${slug}" already exists`);
   }
 
-  const syncedName = await syncBilingualField({
-    sourceText: d.name,
-    incomingHindi: d.nameHindi || undefined,
-    mode: 'translate',
-  });
+  const [syncedName, syncedNameMr] = await Promise.all([
+    syncBilingualField({
+      sourceText: d.name,
+      incomingHindi: d.nameHindi || undefined,
+      mode: 'translate',
+    }),
+    syncMarathiField({
+      sourceText: d.name,
+      incomingMarathi: d.nameMarathi || undefined,
+      mode: 'translate',
+    }),
+  ]);
 
   const cat = await Category.create({
     ...d,
     nameHindi: syncedName.hindi,
-    translations: { name: syncedName.meta },
+    nameMarathi: syncedNameMr.marathi,
+    translations: { name: syncedName.meta, nameMr: syncedNameMr.meta },
     slug,
     updatedBy: req.auth!.username,
   });
@@ -114,17 +124,28 @@ adminCategoriesRouter.patch('/categories/:id', async (req: AuthenticatedRequest,
   if (!existing) return sendError(res, 404, 'NOT_FOUND', 'Category not found');
 
   const nextName = parsed.data.name ?? existing.name;
-  const syncedName = await syncBilingualField({
-    sourceText: nextName,
-    currentHindi: existing.nameHindi,
-    incomingHindi: parsed.data.nameHindi,
-    meta: (existing.translations as TranslationMetaMap | undefined)?.name,
-    mode: 'translate',
-  });
+  const existingTrans = (existing.translations as TranslationMetaMap | undefined) || {};
+  const [syncedName, syncedNameMr] = await Promise.all([
+    syncBilingualField({
+      sourceText: nextName,
+      currentHindi: existing.nameHindi,
+      incomingHindi: parsed.data.nameHindi,
+      meta: existingTrans.name,
+      mode: 'translate',
+    }),
+    syncMarathiField({
+      sourceText: nextName,
+      currentMarathi: existing.nameMarathi,
+      incomingMarathi: parsed.data.nameMarathi,
+      meta: existingTrans.nameMr,
+      mode: 'translate',
+    }),
+  ]);
 
   Object.assign(existing, parsed.data, {
     nameHindi: syncedName.hindi,
-    translations: { ...(existing.translations || {}), name: syncedName.meta },
+    nameMarathi: syncedNameMr.marathi,
+    translations: { ...existingTrans, name: syncedName.meta, nameMr: syncedNameMr.meta },
     updatedBy: req.auth!.username,
   });
   const cat = await existing.save();

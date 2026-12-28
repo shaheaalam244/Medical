@@ -18,7 +18,7 @@ import {
   ChevronRight,
   Navigation,
 } from 'lucide-react';
-import { COPY, Lang } from '@/lib/i18n';
+import { COPY, Lang, pickLocalized } from '@/lib/i18n';
 import { PublicStoreInfo } from '@/types/api';
 
 export function DefaultMedicalLogo({ size = 48 }: { size?: number }) {
@@ -66,7 +66,7 @@ export function resolveGoogleMapsUrl(store: PublicStoreInfo): string | null {
 interface PublicNavbarProps {
   store: PublicStoreInfo;
   lang: Lang;
-  onToggleLang: () => void;
+  onToggleLang: (next: Lang) => void;
 }
 
 export function PublicNavbar({ store, lang, onToggleLang }: PublicNavbarProps) {
@@ -76,11 +76,10 @@ export function PublicNavbar({ store, lang, onToggleLang }: PublicNavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const t = COPY[lang];
-  const displayStoreName =
-    lang === 'hi' && store.storeNameHi ? store.storeNameHi : store.storeName;
+  const displayStoreName = pickLocalized(lang, store.storeName, store.storeNameHi, store.storeNameMr);
   const displayLocality =
-    (lang === 'hi' && store.localityHi ? store.localityHi : store.locality) ||
-    (lang === 'hi' && store.licensedAddressHi ? store.licensedAddressHi : store.licensedAddress);
+    pickLocalized(lang, store.locality, store.localityHi, store.localityMr) ||
+    pickLocalized(lang, store.licensedAddress, store.licensedAddressHi, store.licensedAddressMr);
 
   const showLang = store.showLanguageSwitch !== false;
   const phoneOk = store.showCallButton !== false && hasValidPhone(store.phone);
@@ -255,15 +254,7 @@ export function PublicNavbar({ store, lang, onToggleLang }: PublicNavbarProps) {
           {/* RIGHT: Compact Language Switcher + Call Store */}
           <div className="hidden lg:flex items-center gap-2.5 shrink-0">
             {showLang && (
-              <button
-                type="button"
-                onClick={onToggleLang}
-                aria-label="Switch language"
-                className="inline-flex items-center gap-1.5 h-[42px] px-3 rounded-[10px] bg-white border border-[#DCE6E1] text-[13px] font-semibold text-[#103B35] hover:bg-[#F1F8F6] transition-colors"
-              >
-                <Globe className="w-4 h-4 text-[#007D69] shrink-0" />
-                <span>{t.langButton}</span>
-              </button>
+              <PublicLanguageSelect store={store} lang={lang} onToggleLang={onToggleLang} />
             )}
 
             {phoneOk && (
@@ -280,15 +271,7 @@ export function PublicNavbar({ store, lang, onToggleLang }: PublicNavbarProps) {
           {/* MOBILE RIGHT: Language Switcher + Hamburger */}
           <div className="flex lg:hidden items-center gap-2 shrink-0">
             {showLang && (
-              <button
-                type="button"
-                onClick={onToggleLang}
-                aria-label="Switch language"
-                className="inline-flex items-center gap-1.5 h-[40px] px-2.5 rounded-[10px] bg-white border border-[#DCE6E1] text-xs font-semibold text-[#103B35]"
-              >
-                <Globe className="w-[15px] h-[15px] text-[#007D69] shrink-0" />
-                <span>{t.langButton}</span>
-              </button>
+              <PublicLanguageSelect store={store} lang={lang} onToggleLang={onToggleLang} />
             )}
             <button
               type="button"
@@ -459,4 +442,24 @@ export function MobileBottomBar({
       </div>
     </div>
   );
+}
+
+export function publicLanguages(store?: PublicStoreInfo | null): Lang[] {
+  const list: Lang[] = ['en'];
+  if (!store || store.showLanguageSwitch === false) return list;
+  if (store.enableHindi !== false) list.push('hi');
+  if (store.enableMarathi === true) list.push('mr');
+  return list;
+}
+
+export function PublicLanguageSelect({store,lang,onToggleLang}: PublicNavbarProps) {
+  const options = publicLanguages(store);
+  if (options.length < 2) return null;
+  return <label className="inline-flex items-center gap-1 rounded-xl border bg-white px-2 text-sm text-[#063E40]">
+    <Globe size={16} aria-hidden />
+    <select aria-label="Language / भाषा" className="min-h-10 bg-transparent" value={lang}
+      onChange={event => onToggleLang(event.target.value as Lang)}>
+      {options.map(code => <option key={code} lang={code} value={code}>{{en:'English',hi:'हिन्दी',mr:'मराठी'}[code]}</option>)}
+    </select>
+  </label>;
 }

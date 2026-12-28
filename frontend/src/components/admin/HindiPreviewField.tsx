@@ -17,6 +17,7 @@ interface HindiPreviewFieldProps {
   mode?: 'translate' | 'transliterate' | 'hours';
   meta?: TranslationFieldMeta;
   multiline?: boolean;
+  language?: 'hi' | 'mr';
 }
 
 export function HindiPreviewField({
@@ -26,11 +27,14 @@ export function HindiPreviewField({
   mode = 'translate',
   meta,
   multiline = false,
+  language = 'hi',
 }: HindiPreviewFieldProps) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [localStatus, setLocalStatus] = useState<string | null>(null);
+
+  const langLabel = language === 'mr' ? 'Marathi' : 'Hindi';
 
   const effectiveStatus = loading
     ? 'translating'
@@ -44,19 +48,24 @@ export function HindiPreviewField({
         : effectiveStatus === 'unavailable'
           ? { label: 'Translation unavailable', cls: 'bg-gray-100 text-gray-600 border-gray-200' }
           : hindiValue?.trim()
-            ? { label: 'Hindi ready', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' }
+            ? { label: `${langLabel} ready`, cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' }
             : null;
 
   const regenerate = async () => {
     if (!englishValue.trim()) return;
     setLoading(true);
     try {
-      const res = await apiFetch<{ hindi: string; status: string }>('/admin/translations/preview', {
-        method: 'POST',
-        body: JSON.stringify({ text: englishValue, mode }),
-      });
-      if (res.data?.hindi) {
-        onChangeHindi(res.data.hindi);
+      const res = await apiFetch<{ hindi?: string; marathi?: string; translated?: string; status: string }>(
+        '/admin/translations/preview',
+        {
+          method: 'POST',
+          body: JSON.stringify({ text: englishValue, mode, targetLang: language }),
+        }
+      );
+      const nextText =
+        res.data?.translated ?? (language === 'mr' ? res.data?.marathi : res.data?.hindi);
+      if (nextText) {
+        onChangeHindi(nextText);
         setLocalStatus('ready');
       } else {
         setLocalStatus(res.data?.status || 'unavailable');
@@ -80,7 +89,7 @@ export function HindiPreviewField({
           <ChevronDown
             className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`}
           />
-          <span>Hindi Preview</span>
+          <span>{langLabel} Preview</span>
         </button>
         {statusBadge && (
           <span
@@ -99,7 +108,7 @@ export function HindiPreviewField({
                 rows={2}
                 value={hindiValue}
                 onChange={(e) => onChangeHindi(e.target.value)}
-                placeholder="Hindi translation (optional)"
+                placeholder={`${langLabel} translation (optional)`}
                 className="w-full p-2.5 rounded-lg border border-[#D4E0DC] bg-white text-sm"
               />
             ) : (
@@ -107,7 +116,7 @@ export function HindiPreviewField({
                 type="text"
                 value={hindiValue}
                 onChange={(e) => onChangeHindi(e.target.value)}
-                placeholder="Hindi translation (optional)"
+                placeholder={`${langLabel} translation (optional)`}
                 className="w-full h-10 px-3 rounded-lg border border-[#D4E0DC] bg-white text-sm"
               />
             )
@@ -130,7 +139,7 @@ export function HindiPreviewField({
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#D4E0DC] bg-white text-xs font-medium text-[#172B29] hover:bg-gray-50"
             >
               <Pencil className="w-3 h-3" />
-              <span>{editing ? 'Done' : 'Edit Hindi'}</span>
+              <span>{editing ? 'Done' : `Edit ${langLabel}`}</span>
             </button>
             <button
               type="button"
@@ -156,5 +165,35 @@ export function HindiPreviewField({
         </div>
       )}
     </div>
+  );
+}
+
+interface MarathiPreviewFieldProps {
+  englishValue: string;
+  marathiValue: string;
+  onChangeMarathi: (val: string) => void;
+  mode?: 'translate' | 'transliterate' | 'hours';
+  meta?: TranslationFieldMeta;
+  multiline?: boolean;
+}
+
+export function MarathiPreviewField({
+  englishValue,
+  marathiValue,
+  onChangeMarathi,
+  mode = 'translate',
+  meta,
+  multiline = false,
+}: MarathiPreviewFieldProps) {
+  return (
+    <HindiPreviewField
+      englishValue={englishValue}
+      hindiValue={marathiValue}
+      onChangeHindi={onChangeMarathi}
+      mode={mode}
+      meta={meta}
+      multiline={multiline}
+      language="mr"
+    />
   );
 }

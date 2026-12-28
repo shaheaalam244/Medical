@@ -23,8 +23,9 @@ export function formatInrCompact(paise: number): string {
   })}`;
 }
 
-export function formatPublicPrice(paise: number, lang: 'en' | 'hi' = 'en'): string {
+export function formatPublicPrice(paise: number, lang: 'en' | 'hi' | 'mr' = 'en'): string {
   if (!Number.isFinite(paise) || paise <= 0) {
+    if (lang === 'mr') return 'किंमत उपलब्ध नाही';
     return lang === 'hi' ? 'मूल्य उपलब्ध नहीं' : 'Price unavailable';
   }
   return formatInrCompact(paise);

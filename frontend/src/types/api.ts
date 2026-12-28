@@ -30,14 +30,19 @@ type PublicStoreState =
 export interface PublicStoreInfo {
   storeName: string;
   storeNameHi: string;
+  storeNameMr?: string;
   tagline: string;
   taglineHi: string;
+  taglineMr?: string;
   locality?: string;
   localityHi?: string;
+  localityMr?: string;
   lowStockThreshold?: number;
   businessType?: 'retail' | 'hospital';
   developerCredit?: string;
   officialNoticeUrl?: string;
+  enableHindi?: boolean;
+  enableMarathi?: boolean;
   showLanguageSwitch?: boolean;
   showCallButton?: boolean;
   showVisitBanner?: boolean;
@@ -50,14 +55,18 @@ export interface PublicStoreInfo {
   };
   heroLine1En?: string;
   heroLine1Hi?: string;
+  heroLine1Mr?: string;
   heroLine2En?: string;
   heroLine2Hi?: string;
+  heroLine2Mr?: string;
   searchPlaceholderEn?: string;
   searchPlaceholderHi?: string;
+  searchPlaceholderMr?: string;
   popularSearches?: string[];
   noticeEnabled?: boolean;
   noticeTextEn?: string;
   noticeTextHi?: string;
+  noticeTextMr?: string;
   showStaffButton?: boolean;
   staffButtonAction?: 'login' | 'call';
   isDemoMode?: boolean;
@@ -73,10 +82,12 @@ export interface PublicStoreInfo {
   licenceHolderName: string;
   licensedAddress: string;
   licensedAddressHi: string;
+  licensedAddressMr?: string;
   phone: string;
   whatsappNumber?: string;
   landmark?: string;
   landmarkHi?: string;
+  landmarkMr?: string;
   cityDistrict?: string;
   statePin?: string;
   weeklySchedule?: {
@@ -91,14 +102,17 @@ export interface PublicStoreInfo {
   email: string | null;
   openingHours: string;
   openingHoursHi: string;
+  openingHoursMr?: string;
   openTime24?: string;
   closeTime24?: string;
   weeklyHolidays?: string;
   specialClosures?: string;
   beforeVisitEn?: string;
   beforeVisitHi?: string;
+  beforeVisitMr?: string;
   beforeVisitSubEn?: string;
   beforeVisitSubHi?: string;
+  beforeVisitSubMr?: string;
   mapUrl: string | null;
 }
 
@@ -159,6 +173,7 @@ interface PublicPharmacist {
   id: string;
   name: string;
   nameHi?: string;
+  nameMr?: string;
   registrationNumber: string;
   registrationCouncil?: string;
   qualification: string;
@@ -236,14 +251,17 @@ export interface PublicFAQ {
   id: string;
   questionEn: string;
   questionHi: string;
+  questionMr?: string;
   answerEn: string;
   answerHi: string;
+  answerMr?: string;
 }
 
 export interface PublicCategory {
   id: string;
   name: string;
   nameHindi: string;
+  nameMarathi?: string;
   slug: string;
   image: string;
   backgroundColor: string;

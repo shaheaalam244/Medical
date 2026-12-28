@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Search, X, Printer, Download, Clock, RefreshCw, ChevronRight } from 'lucide-react';
 import { apiFetch, formatInrCompact, formatPublicPrice } from '@/lib/api';
+import { pickLocalized } from '@/lib/i18n';
 import { InitialMedicinesPayload } from '@/lib/ssr';
 import { PublicMedicineItem, PublicStorePayload } from '@/types/api';
 import { PublicShell } from './PublicShell';
@@ -229,7 +230,7 @@ export function PriceListPageClient({
                   <option value="">{t.allCategoriesOpt}</option>
                   {categories.map((c) => (
                     <option key={c.slug} value={c.slug}>
-                      {lang === 'hi' && c.nameHindi ? c.nameHindi : c.name}
+                      {pickLocalized(lang, c.name, c.nameHindi, c.nameMarathi)}
                     </option>
                   ))}
                 </select>
