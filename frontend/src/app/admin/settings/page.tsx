@@ -65,6 +65,8 @@ export default function AdminSettingsPage() {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [savingBranding, setSavingBranding] = useState(false);
+  const [brandingStatus, setBrandingStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   useEffect(() => {
     apiFetch<SettingsState>('/admin/settings').then((res) => {
@@ -94,9 +96,23 @@ export default function AdminSettingsPage() {
 
   const handleBrandingSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!settings) return;
-    const res = await apiFetch('/admin/settings', { method: 'PUT', body: JSON.stringify(settings) });
-    setMsg(res.ok ? { type: 'ok', text: 'Branding & language settings saved.' } : { type: 'err', text: res.error?.message || 'Save failed' });
+    if (!settings || savingBranding) return;
+    setSavingBranding(true);
+    setBrandingStatus(null);
+    try {
+      const res = await apiFetch('/admin/settings', { method: 'PUT', body: JSON.stringify(settings) });
+      const nextMsg = res.ok
+        ? { type: 'ok' as const, text: 'Branding & language settings saved.' }
+        : { type: 'err' as const, text: res.error?.message || 'Save failed' };
+      setMsg(nextMsg);
+      setBrandingStatus(nextMsg);
+    } catch {
+      const errMsg = { type: 'err' as const, text: 'Network error while saving settings.' };
+      setMsg(errMsg);
+      setBrandingStatus(errMsg);
+    } finally {
+      setSavingBranding(false);
+    }
   };
 
   const handleChangePassword = async (e: React.FormEvent) => {
@@ -328,9 +344,27 @@ export default function AdminSettingsPage() {
                 <MarathiPreviewField englishValue={settings.beforeVisitEn ?? ''} marathiValue={settings.beforeVisitMr ?? ''} onChangeMarathi={(v) => setSettings({ ...settings, beforeVisitMr: v })} multiline />
               </div>
             </div>
-            <button type="submit" className="min-h-[40px] px-4 rounded-xl bg-[#063E40] text-white text-xs font-semibold">
-              Save Branding & Defaults
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                disabled={savingBranding}
+                className="min-h-[40px] px-4 rounded-xl bg-[#063E40] text-white text-xs font-semibold disabled:opacity-60"
+              >
+                {savingBranding ? 'Saving...' : 'Save Branding & Defaults'}
+              </button>
+              {brandingStatus && (
+                <span
+                  role="status"
+                  className={`text-xs font-semibold px-3 py-1.5 rounded-lg border ${
+                    brandingStatus.type === 'ok'
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                      : 'bg-rose-50 border-rose-200 text-rose-900'
+                  }`}
+                >
+                  {brandingStatus.text}
+                </span>
+              )}
+            </div>
           </form>
         )}
 
