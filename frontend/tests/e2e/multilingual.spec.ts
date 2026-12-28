@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Multilingual Public Website', () => {
-  test('defaults to English, renders without errors, and switches enabled languages', async ({ page }) => {
+  test('defaults to English, renders without errors, and switches enabled language buttons', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
@@ -9,25 +9,38 @@ test.describe('Multilingual Public Website', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('header').first()).toBeVisible();
 
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth
-    );
-    expect(overflow).toBe(false);
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth
+      );
+      expect(overflow).toBe(false);
+    }
 
-    const langSelect = page.getByRole('combobox', { name: 'Language / भाषा' }).locator('visible=true');
-    const selectCount = await langSelect.count();
-    if (selectCount > 0) {
-      const options = await langSelect.first().locator('option').allTextContents();
-      expect(options[0]).toBe('English');
-      if (options.includes('हिन्दी')) {
-        await langSelect.first().selectOption('hi');
+    const langGroup = page.getByRole('group', { name: 'Language / भाषा' }).locator('visible=true');
+    const groupCount = await langGroup.count();
+    if (groupCount > 0) {
+      const buttons = langGroup.first().locator('button');
+      const labels = await buttons.allTextContents();
+      expect(labels).not.toContain('English');
+
+      if (labels.includes('हिन्दी')) {
+        await langGroup.first().getByRole('button', { name: 'हिन्दी' }).click();
         await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+        const nextLabels = await langGroup.first().locator('button').allTextContents();
+        expect(nextLabels).not.toContain('हिन्दी');
+        expect(nextLabels).toContain('English');
       }
-      if (options.includes('मराठी')) {
-        await langSelect.first().selectOption('mr');
+
+      if (await langGroup.first().getByRole('button', { name: 'मराठी' }).count()) {
+        await langGroup.first().getByRole('button', { name: 'मराठी' }).click();
         await expect(page.locator('html')).toHaveAttribute('lang', 'mr');
+        const mrLabels = await langGroup.first().locator('button').allTextContents();
+        expect(mrLabels).not.toContain('मराठी');
+        expect(mrLabels).toContain('English');
       }
-      await langSelect.first().selectOption('en');
+
+      await langGroup.first().getByRole('button', { name: 'English' }).click();
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     }
 

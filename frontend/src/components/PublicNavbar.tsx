@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  Globe,
   Phone,
   Menu,
   X,
@@ -131,7 +130,7 @@ export function PublicNavbar({ store, lang, onToggleLang }: PublicNavbarProps) {
       >
         <div className="max-w-[1280px] mx-auto px-4 md:px-6 h-[68px] lg:h-[82px] flex items-center justify-between gap-3">
           {/* LEFT: Logo + Store Name + Locality */}
-          <div className="flex items-center gap-3 min-w-0 shrink-0 max-w-[65%] lg:max-w-[340px]">
+          <div className="flex items-center gap-3 min-w-0 flex-1 lg:flex-initial max-w-[65%] lg:max-w-[340px]">
             <Link
               href="/"
               onClick={handleLogoClick}
@@ -452,14 +451,31 @@ export function publicLanguages(store?: PublicStoreInfo | null): Lang[] {
   return list;
 }
 
-export function PublicLanguageSelect({store,lang,onToggleLang}: PublicNavbarProps) {
-  const options = publicLanguages(store);
-  if (options.length < 2) return null;
-  return <label className="inline-flex items-center gap-1 rounded-xl border bg-white px-2 text-sm text-[#063E40]">
-    <Globe size={16} aria-hidden />
-    <select aria-label="Language / भाषा" className="min-h-10 bg-transparent" value={lang}
-      onChange={event => onToggleLang(event.target.value as Lang)}>
-      {options.map(code => <option key={code} lang={code} value={code}>{{en:'English',hi:'हिन्दी',mr:'मराठी'}[code]}</option>)}
-    </select>
-  </label>;
+const labels: Record<Lang, string> = { en: 'English', hi: 'हिन्दी', mr: 'मराठी' };
+
+export function languageButtons(store: PublicStoreInfo, lang: Lang) {
+  const enabled = publicLanguages(store);
+  const active = enabled.includes(lang) ? lang : 'en';
+  return enabled.filter(code => code !== active);
+}
+
+export function PublicLanguageSelect({ store, lang, onToggleLang }: PublicNavbarProps) {
+  const options = languageButtons(store, lang);
+  if (options.length === 0) return null;
+
+  return (
+    <div role="group" aria-label="Language / भाषा" className="inline-flex items-center gap-1 sm:gap-2">
+      {options.map(code => (
+        <button
+          key={code}
+          type="button"
+          lang={code}
+          onClick={() => onToggleLang(code)}
+          className="min-h-10 min-w-10 whitespace-nowrap rounded-[10px] border border-[#CDE3DC] bg-white px-2 text-xs font-semibold text-[#076955] transition-colors hover:border-[#007D69] hover:bg-[#ECFAF5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007D69] sm:px-3 sm:text-sm"
+        >
+          {labels[code]}
+        </button>
+      ))}
+    </div>
+  );
 }

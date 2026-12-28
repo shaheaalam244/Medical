@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatInr, formatPublicPrice } from '../../src/lib/api';
 import { COPY, pickLocalized } from '../../src/lib/i18n';
-import { publicLanguages } from '../../src/components/PublicNavbar';
+import { languageButtons, publicLanguages } from '../../src/components/PublicNavbar';
 import {
   isWhitespaceOnly,
   normalizeMultiline,
@@ -27,6 +27,22 @@ describe('Frontend utilities', () => {
     expect(publicLanguages({ enableHindi: true, enableMarathi: true, showLanguageSwitch: true } as never)).toEqual(['en', 'hi', 'mr']);
     expect(publicLanguages({ enableHindi: false, enableMarathi: true, showLanguageSwitch: true } as never)).toEqual(['en', 'mr']);
     expect(publicLanguages({ enableHindi: true, enableMarathi: false, showLanguageSwitch: false } as never)).toEqual(['en']);
+
+    const allEnabled = { enableHindi: true, enableMarathi: true, showLanguageSwitch: true } as never;
+    expect(languageButtons(allEnabled, 'en')).toEqual(['hi', 'mr']);
+    expect(languageButtons(allEnabled, 'hi')).toEqual(['en', 'mr']);
+    expect(languageButtons(allEnabled, 'mr')).toEqual(['en', 'hi']);
+
+    const hiOnly = { enableHindi: true, enableMarathi: false, showLanguageSwitch: true } as never;
+    expect(languageButtons(hiOnly, 'en')).toEqual(['hi']);
+    expect(languageButtons(hiOnly, 'hi')).toEqual(['en']);
+
+    const mrOnly = { enableHindi: false, enableMarathi: true, showLanguageSwitch: true } as never;
+    expect(languageButtons(mrOnly, 'en')).toEqual(['mr']);
+    expect(languageButtons(mrOnly, 'mr')).toEqual(['en']);
+
+    expect(languageButtons({ enableHindi: false, enableMarathi: false, showLanguageSwitch: true } as never, 'en')).toEqual([]);
+    expect(languageButtons({ enableHindi: true, enableMarathi: true, showLanguageSwitch: false } as never, 'en')).toEqual([]);
   });
 
   it('normalizes whitespace without breaking internal spaces or Hindi text', () => {
