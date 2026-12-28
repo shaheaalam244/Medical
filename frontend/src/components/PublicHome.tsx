@@ -1,5 +1,7 @@
 'use client';
 
+import { visibleFaqs } from '@/lib/visibleFaqs';
+
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -30,7 +32,7 @@ import { computeIstOpenStatus } from '@/lib/hours';
 import { publicLanguages, PublicLanguageSelect } from './PublicNavbar';
 import { COPY, Lang, pickLocalized } from '@/lib/i18n';
 import { useFavourites } from '@/lib/favourites';
-import { PublicCategory, PublicFAQ, PublicMedicineItem, PublicStorePayload } from '@/types/api';
+import { PublicCategory, PublicMedicineItem, PublicStorePayload } from '@/types/api';
 import {
   StockStatusBadge,
 } from './MedicineAvailabilityTable';
@@ -252,7 +254,7 @@ export function PublicHome({ initialStore }: { initialStore: PublicStorePayload 
   }
 
   const store = initialStore.store;
-  const faqs: PublicFAQ[] = initialStore.faqs || [];
+  const faqs = visibleFaqs(initialStore.faqs, lang);
   const categories: PublicCategory[] = initialStore.categories || [];
   const featuredCategories = categories.filter((c) => c.isFeatured);
   const visibleCategories = showAllCategories
@@ -949,48 +951,48 @@ export function PublicHome({ initialStore }: { initialStore: PublicStorePayload 
       )}
 
       {/* 5. Frequently Asked Questions */}
-      <section id="qr" className="no-print bg-white py-10 md:py-12">
-        <div className="max-w-[1280px] mx-auto px-4 md:px-6">
+      {faqs.length > 0 && (
+        <section aria-labelledby="faq-title" className="no-print bg-white pt-3 pb-8 md:pb-12">
+          <div className="max-w-[1280px] mx-auto px-4 md:px-6">
 
-          {/* Right Column: Common Questions */}
-          <div id="faq" className="scroll-mt-[84px] space-y-4">
-            <h2 className="text-[24px] md:text-[30px] font-bold text-[#123932]">{t.faqTitle}</h2>
-            <div className="divide-y divide-[#DCE6E1] border-y border-[#DCE6E1]">
-              {faqs.map((faq, idx) => {
-                const isOpen = openFaqIdx === idx;
-                const qText = pickLocalized(lang, faq.questionEn, faq.questionHi, faq.questionMr);
-                const aText = pickLocalized(lang, faq.answerEn, faq.answerHi, faq.answerMr);
-                return (
-                  <div key={faq.id} className="py-3.5">
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                      className="w-full flex items-center justify-between gap-3 text-left font-semibold text-[15px] md:text-[16px] text-[#123932]"
-                    >
-                      <span>{qText}</span>
-                      <ChevronDown
-                        className={`w-4 h-4 text-[#007555] shrink-0 transition-transform ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                    {isOpen && (
-                      <p className="mt-2 text-[14px] md:text-[15px] text-[#526A63] leading-relaxed">
-                        {aText}
+            <div id="faq" className="scroll-mt-[84px] space-y-4">
+              <h2 id="faq-title" className="text-[24px] md:text-[30px] font-bold text-[#123932]">{t.faqTitle}</h2>
+              <div className="space-y-2.5">
+                {faqs.map((faq, idx) => {
+                  const isOpen = openFaqIdx === idx;
+                  const qText = faq.question;
+                  const aText = faq.answer;
+                  return (
+                    <div key={faq.id} lang={faq.language} className={isOpen ? "rounded-2xl border border-[#AAD9CB] bg-[#F2FAF7]" : "rounded-2xl border border-[#DCE6E1]"}>
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-controls={`answer-${idx}`}
+                        onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                        className="w-full flex min-h-14 rounded-2xl px-4 py-3 focus-visible:outline-[#007555] items-center justify-between gap-3 text-left font-semibold text-[15px] md:text-[16px] text-[#123932]"
+                      >
+                        <span className="min-w-0 break-words">{qText}</span>
+                        <ChevronDown
+                          className={`w-4 h-4 text-[#007555] shrink-0 transition-transform ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+                      <p id={`answer-${idx}`} hidden={!isOpen} className="px-4 pb-4 max-w-[82ch] whitespace-pre-line break-words text-[14px] md:text-[15px] text-[#526A63] leading-relaxed">
+                          {aText}
                       </p>
-                    )}
-                  </div>
-                );
-              })}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
       </main>
 
       {/* 6. Compact Dark Green Footer (#103E34) */}
-      <PublicFooter store={store} lang={lang} />
+      <PublicFooter showFaq={faqs.length > 0} store={store} lang={lang} />
 
       {/* Medicine Details Modal (520–600px desktop, bottom sheet mobile) */}
       {selectedMedicine && (
@@ -1175,10 +1177,10 @@ export function PublicHome({ initialStore }: { initialStore: PublicStorePayload 
               {faqs.slice(0, 3).map((faq) => (
                 <div key={faq.id} className="border-b border-[#E8EEEB] pb-2.5">
                   <p className="font-semibold text-[#142F2C]">
-                    {pickLocalized(lang, faq.questionEn, faq.questionHi, faq.questionMr)}
+                    {faq.question}
                   </p>
                   <p className="text-xs mt-1">
-                    {pickLocalized(lang, faq.answerEn, faq.answerHi, faq.answerMr)}
+                    {faq.answer}
                   </p>
                 </div>
               ))}

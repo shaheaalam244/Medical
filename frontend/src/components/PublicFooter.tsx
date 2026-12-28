@@ -25,9 +25,10 @@ import {
 interface PublicFooterProps {
   store: PublicStoreInfo;
   lang: Lang;
+  showFaq?: boolean;
 }
 
-export function PublicFooter({ store, lang }: PublicFooterProps) {
+export function PublicFooter({ store, lang, showFaq }: PublicFooterProps) {
   const pathname = usePathname();
   const router = useRouter();
   const t = COPY[lang];
@@ -151,15 +152,17 @@ export function PublicFooter({ store, lang }: PublicFooterProps) {
                     {t.footerSavedMedicines}
                   </Link>
                 </li>
-                <li>
-                  <Link
-                    href="/#faq"
-                    onClick={(e) => handleHashNav(e, 'faq')}
-                    className="hover:text-white hover:underline underline-offset-4"
-                  >
-                    {t.footerFaqs}
-                  </Link>
-                </li>
+                {showFaq && (
+                  <li>
+                    <Link
+                      href="/#faq"
+                      onClick={(e) => handleHashNav(e, 'faq')}
+                      className="hover:text-white hover:underline underline-offset-4"
+                    >
+                      {t.footerFaqs}
+                    </Link>
+                  </li>
+                )}
               </ul>
             </nav>
           </div>

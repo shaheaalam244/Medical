@@ -1,5 +1,7 @@
 'use client';
 
+import { visibleFaqs } from '@/lib/visibleFaqs';
+
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -104,7 +106,7 @@ export function PublicShell({ initialStore, children }: PublicShellProps) {
     <div className="min-h-screen flex flex-col bg-[#F3F8F5] text-[#123932] pb-[76px] md:pb-0">
       <PublicNavbar store={store} lang={lang} onToggleLang={toggleLang} />
       <div className="flex-1 flex flex-col">{children({ lang, t })}</div>
-      <PublicFooter store={store} lang={lang} />
+      <PublicFooter showFaq={visibleFaqs(initialStore.faqs, lang).length > 0} store={store} lang={lang} />
       <MobileBottomBar store={store} lang={lang} />
     </div>
   );
